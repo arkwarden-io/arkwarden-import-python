@@ -116,6 +116,13 @@
             "properties": {"name": {"$ref": "#/$defs/text"}, "value": {"type": "string"}}
           }
         },
+        "owner": {
+          "description": "Who owns the resource, as its tags say, as OCSF's owner (a user) with a name. Absent when they say none, or when the tag was dropped.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": {"name": {"$ref": "#/$defs/text"}}
+        },
         "iac": {"$ref": "#/$defs/iac_source"}
       }
     },

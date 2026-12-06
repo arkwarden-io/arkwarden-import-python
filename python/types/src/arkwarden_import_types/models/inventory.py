@@ -142,6 +142,10 @@ class Resource(BaseModel):
         | str
         | None
     ) = None
+    owned_by: Annotated[str | None, Field(min_length=1)] = None
+    """
+    Who owns the resource, as its tags say (owner is what manages it); absent when they say none, or when the tag was dropped.
+    """
     findings: ResourceFindings | None = None
 
 

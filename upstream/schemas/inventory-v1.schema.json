@@ -44,6 +44,7 @@
         "region": {"type": "string", "minLength": 1},
         "tags": {"type": "object", "additionalProperties": {"type": "string"}},
         "owner": {"enum": ["terraform_state", "terraform_tag", "terraform_root", "cloudformation", "other_tool", "cloud"]},
+        "owned_by": {"description": "Who owns the resource, as its tags say (owner is what manages it); absent when they say none, or when the tag was dropped.", "type": "string", "minLength": 1},
         "findings": {"$ref": "#/$defs/resource_findings"}
       }
     },

@@ -76,6 +76,13 @@ class Tag(BaseModel):
     value: str
 
 
+class Owner(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    name: Annotated[str, Field(min_length=1)]
+
+
 class IacSource(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
@@ -106,6 +113,10 @@ class ResourceDetails(BaseModel):
     region: Annotated[str | None, Field(min_length=1)] = None
     labels: list[Annotated[str, StringConstraints(min_length=1)]] | None = None
     tags: list[Tag] | None = None
+    owner: Owner | None = None
+    """
+    Who owns the resource, as its tags say, as OCSF's owner (a user) with a name. Absent when they say none, or when the tag was dropped.
+    """
     iac: IacSource | None = None
 
 
