@@ -93,6 +93,7 @@ class AwsOptions(TypedDict, total=False):
     untrusted_roots: bool
     verbose: bool
     where: list[str]
+    with_dependencies: bool
 
 
 class AzureOptions(TypedDict, total=False):
@@ -145,6 +146,7 @@ class AzureOptions(TypedDict, total=False):
     untrusted_roots: bool
     verbose: bool
     where: list[str]
+    with_dependencies: bool
 
 
 class BootstrapOptions(TypedDict, total=False):
@@ -223,6 +225,7 @@ class DiscoverAwsOptions(TypedDict, total=False):
     untrusted_roots: bool
     verbose: bool
     where: list[str]
+    with_dependencies: bool
 
 
 class DiscoverAzureOptions(TypedDict, total=False):
@@ -276,6 +279,7 @@ class DiscoverAzureOptions(TypedDict, total=False):
     untrusted_roots: bool
     verbose: bool
     where: list[str]
+    with_dependencies: bool
 
 
 class DiscoverGoogleOptions(TypedDict, total=False):
@@ -330,6 +334,7 @@ class DiscoverGoogleOptions(TypedDict, total=False):
     untrusted_roots: bool
     verbose: bool
     where: list[str]
+    with_dependencies: bool
 
 
 class DriftOptions(TypedDict, total=False):
@@ -443,6 +448,7 @@ class GoogleOptions(TypedDict, total=False):
     untrusted_roots: bool
     verbose: bool
     where: list[str]
+    with_dependencies: bool
 
 
 class ImportAwsOptions(TypedDict, total=False):
@@ -502,6 +508,7 @@ class ImportAwsOptions(TypedDict, total=False):
     untrusted_roots: bool
     verbose: bool
     where: list[str]
+    with_dependencies: bool
 
 
 class ImportAzureOptions(TypedDict, total=False):
@@ -554,6 +561,7 @@ class ImportAzureOptions(TypedDict, total=False):
     untrusted_roots: bool
     verbose: bool
     where: list[str]
+    with_dependencies: bool
 
 
 class ImportGoogleOptions(TypedDict, total=False):
@@ -607,6 +615,7 @@ class ImportGoogleOptions(TypedDict, total=False):
     untrusted_roots: bool
     verbose: bool
     where: list[str]
+    with_dependencies: bool
 
 
 class McpOptions(TypedDict, total=False):
@@ -719,6 +728,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "untrusted_roots": ("untrusted-roots", "bool"),
         "verbose": ("verbose", "bool"),
         "where": ("where", "stringArray"),
+        "with_dependencies": ("with-dependencies", "bool"),
     },
     "azure": {
         "all": ("all", "bool"),
@@ -768,6 +778,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "untrusted_roots": ("untrusted-roots", "bool"),
         "verbose": ("verbose", "bool"),
         "where": ("where", "stringArray"),
+        "with_dependencies": ("with-dependencies", "bool"),
     },
     "bootstrap": {
         "config": ("config", "string"),
@@ -837,6 +848,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "untrusted_roots": ("untrusted-roots", "bool"),
         "verbose": ("verbose", "bool"),
         "where": ("where", "stringArray"),
+        "with_dependencies": ("with-dependencies", "bool"),
     },
     "discover azure": {
         "all": ("all", "bool"),
@@ -887,6 +899,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "untrusted_roots": ("untrusted-roots", "bool"),
         "verbose": ("verbose", "bool"),
         "where": ("where", "stringArray"),
+        "with_dependencies": ("with-dependencies", "bool"),
     },
     "discover google": {
         "all": ("all", "bool"),
@@ -938,6 +951,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "untrusted_roots": ("untrusted-roots", "bool"),
         "verbose": ("verbose", "bool"),
         "where": ("where", "stringArray"),
+        "with_dependencies": ("with-dependencies", "bool"),
     },
     "drift": {
         "accept": ("accept", "rule"),
@@ -1039,6 +1053,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "untrusted_roots": ("untrusted-roots", "bool"),
         "verbose": ("verbose", "bool"),
         "where": ("where", "stringArray"),
+        "with_dependencies": ("with-dependencies", "bool"),
     },
     "import aws": {
         "accounts": ("accounts", "stringSlice"),
@@ -1095,6 +1110,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "untrusted_roots": ("untrusted-roots", "bool"),
         "verbose": ("verbose", "bool"),
         "where": ("where", "stringArray"),
+        "with_dependencies": ("with-dependencies", "bool"),
     },
     "import azure": {
         "all": ("all", "bool"),
@@ -1144,6 +1160,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "untrusted_roots": ("untrusted-roots", "bool"),
         "verbose": ("verbose", "bool"),
         "where": ("where", "stringArray"),
+        "with_dependencies": ("with-dependencies", "bool"),
     },
     "import google": {
         "all": ("all", "bool"),
@@ -1194,6 +1211,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "untrusted_roots": ("untrusted-roots", "bool"),
         "verbose": ("verbose", "bool"),
         "where": ("where", "stringArray"),
+        "with_dependencies": ("with-dependencies", "bool"),
     },
     "mcp": {
         "root": ("root", "string"),
