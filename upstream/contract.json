@@ -3441,6 +3441,12 @@
     "silence_errors": false,
     "flags": [
       {
+        "name": "owner-keys",
+        "type": "stringSlice",
+        "default": "[]",
+        "persistent": false
+      },
+      {
         "name": "selection",
         "type": "string",
         "default": "selection.yaml",
