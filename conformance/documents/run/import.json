@@ -1,0 +1,37 @@
+{
+  "schema": "arkwarden-import/run/v1",
+  "run_id": "3937f14e-15d9-5a3f-b73f-ee6f303235a9",
+  "command": "import",
+  "exit_code": 3,
+  "outcome": "partial",
+  "started_at": "2026-12-01T10:00:00Z",
+  "finished_at": "2026-12-01T10:05:00Z",
+  "tool": {
+    "name": "arkwarden-import",
+    "version": "v0.1.0"
+  },
+  "engine": {
+    "name": "terraform",
+    "version": "1.17.0"
+  },
+  "coverage": {
+    "discovered": 4,
+    "imported": 3,
+    "left_out": 1,
+    "skipped": 1,
+    "excluded": 2,
+    "failed": 1,
+    "managed": 1,
+    "other_tool": 1,
+    "cloud": 1
+  },
+  "failure_codes": [
+    "run_failed",
+    "resources_left_out",
+    "resources_failed",
+    "check_failed"
+  ],
+  "attribution": {
+    "entry_point": "cli"
+  }
+}

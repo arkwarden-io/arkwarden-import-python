@@ -1,0 +1,5 @@
+version: 1
+rules:
+  - include: { type: aws_sqs_queue, tags: { Project: arkwarden-import-e2e } }
+  - exclude: { type: aws_sqs_queue, tags: { Project: "" } }
+  - exclude: { type: [aws_sns_topic, aws_sns_topic_policy], id: ["arn:*:dev-*", "arn:*:test-*"], name: "*" }

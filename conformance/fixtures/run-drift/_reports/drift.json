@@ -1,0 +1,82 @@
+{
+  "schema": "arkwarden-import/drift/v1",
+  "schema_version": 1,
+  "drift_found": true,
+  "totals": {
+    "roots": 1,
+    "failed": 1,
+    "changes": 2,
+    "written": 0,
+    "kept": 1,
+    "rejected_by_plan": 0,
+    "rejected_by_check": 0,
+    "manual": 1,
+    "secret": 0,
+    "not_assessable": 0,
+    "absorbed": 0
+  },
+  "roots": [
+    {
+      "path": "aws/123/eu-west-2",
+      "environment": "dev",
+      "backend": "s3",
+      "resources": 3,
+      "not_applied": [
+        "aws_s3_bucket.fresh"
+      ],
+      "placeholders": [
+        "db_password"
+      ],
+      "error": "terraform init failed"
+    }
+  ],
+  "changes": [
+    {
+      "root": "aws/123/eu-west-2",
+      "address": "local.tags",
+      "type": "",
+      "kind": "changed",
+      "covers": [
+        "aws_s3_bucket.a",
+        "aws_s3_bucket.b"
+      ],
+      "decision": "keep",
+      "outcome": "kept"
+    },
+    {
+      "root": "aws/123/eu-west-2",
+      "environment": "dev",
+      "address": "module.web.aws_instance.web",
+      "type": "aws_instance",
+      "module_call": "web",
+      "attribute": "tags.Env",
+      "before": {
+        "a": [
+          1,
+          "x",
+          null
+        ]
+      },
+      "after": false,
+      "kind": "changed",
+      "source": {
+        "file": "main.tf",
+        "line": 4,
+        "expression": "var.tags",
+        "module_path": "../modules/web/main.tf:4 var.tags"
+      },
+      "decision": "accept",
+      "decision_source": "decisions_change",
+      "decision_stale": true,
+      "outcome": "manual",
+      "reason": "edit it by hand",
+      "forces_replacement": true,
+      "last_change": {
+        "by": "arn:aws:iam::1:user/a",
+        "call": "ModifyInstanceAttribute",
+        "at": "2026-11-03T09:30:00Z",
+        "log": "CloudTrail"
+      }
+    }
+  ]
+}

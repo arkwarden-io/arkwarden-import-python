@@ -1,0 +1,34 @@
+# arkwarden-import
+
+A typed Python client for [ArkWarden Import](https://github.com/arkwarden-io/arkwarden-import), which turns existing cloud resources into Terraform or OpenTofu configuration that plans with no changes.
+
+```sh
+pip install "arkwarden-import[aws]"      # or [azure], [google]
+pipx run "arkwarden-import[aws]" discover aws
+```
+
+`arkwarden-import[aws]` installs the client and the `arkwarden-import-aws` package, which holds the binary of the release. The `arkwarden-import` command that comes with it runs that binary in place, so a signal, an exit code or the terminal is the binary's own.
+
+```python
+from arkwarden_import import Client, Outcome
+
+client = Client("aws", on_stderr=print)
+result = client.import_(regions=["eu-west-2"], out="infrastructure", allow_partial=True)
+
+print(result.outcome)  # Outcome.PARTIAL
+print(result.report.totals.imported)  # a typed model of _reports/report.json
+if result.outcome is Outcome.OK:
+    drift = client.drift(out="infrastructure", detailed_exitcode=True)
+    print(drift.outcome, drift.drift)  # Outcome.DRIFT when there is drift
+```
+
+- **Typed options.** `Client("aws")` is checked against the command contract of the release: a misspelt option is a type error in your editor and a `TypeError` at run time. Every flag of `discover`, `import`, `drift`, `verify`, `report` and `export` is an option (`allow_partial=True` is `--allow-partial=true`); `client.command("cfn convert", ...)` runs any other command.
+- **Results, not exceptions.** An import that left something out, drift that is left, a failed check: each is a result with an `Outcome` (`OK`, `INCOMPLETE`, `PARTIAL`, `DRIFT`, `REJECTED`, `INTERRUPTED`) and the document it wrote, typed. Only a command that could not run (exit 2) raises `CouldNotRun`, with what it said.
+- **Documents.** `result.report`, `result.drift`, `result.roots` (verify), `result.selection` (discover) and `result.document` (export) are the models of [`arkwarden-import-types`](https://pypi.org/project/arkwarden-import-types/), lenient to read: a key a newer release added is ignored.
+- **The contract.** Before the first command the client asks the binary for `version --format json` and refuses one whose `contract` it does not know (`UnsupportedContract`).
+- **asyncio.** `AsyncClient("aws")` has the same methods as coroutines; cancelling one stops the binary.
+- **Where the binary comes from.** `Client(binary=...)`, then `ARKWARDEN_IMPORT_BINARY`, then the installed package of the cloud, then `arkwarden-import` on `PATH`. Cloud credentials come from the usual chain of the environment the binary runs in; `env=` adds variables.
+
+The client downloads nothing and sends nothing anywhere. It needs Terraform or OpenTofu only as the binary does (see the ArkWarden Import docs).
+
+Licensed under the Apache License 2.0. The binary packages it installs are AGPL-3.0-only.

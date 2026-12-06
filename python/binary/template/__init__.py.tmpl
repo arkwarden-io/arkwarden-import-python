@@ -1,0 +1,16 @@
+# Copyright 2026 Gabriel Ignat
+# SPDX-License-Identifier: Apache-2.0
+"""The ArkWarden Import binary of the @CLOUD@ build, for this platform, unchanged from the release."""
+
+import sys
+from pathlib import Path
+
+CLOUD = "@CLOUD@"
+__version__ = "@VERSION@"
+RELEASE = "@TAG@"
+
+
+def binary_path() -> Path:
+    """Where the `arkwarden-import` binary of this package is."""
+    name = "arkwarden-import.exe" if sys.platform == "win32" else "arkwarden-import"
+    return Path(__file__).resolve().parent / "bin" / name

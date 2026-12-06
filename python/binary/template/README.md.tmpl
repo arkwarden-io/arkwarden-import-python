@@ -1,0 +1,16 @@
+# arkwarden-import-@CLOUD@
+
+The [ArkWarden Import](https://github.com/arkwarden-io/arkwarden-import) @CLOUD@ build, as a wheel for @PLATFORM@: the `arkwarden-import` binary of release @TAG@, unchanged, with its licences. It turns existing cloud resources into Terraform or OpenTofu configuration that plans with no changes.
+
+You don't normally install this package by name. Install the client, which runs it and types what it returns:
+
+```sh
+pip install "arkwarden-import[@CLOUD@]"
+pipx run "arkwarden-import[@CLOUD@]" discover @CLOUD@
+```
+
+`arkwarden_import_@CLOUD@.binary_path()` is the path of the binary.
+
+## Licence
+
+The binary is AGPL-3.0-only, with MPL-2.0 data and an Apache-2.0 file inside, as in the release archive (see `LICENSE`, `NOTICE` and the `licenses` directory of the wheel). `SOURCE.txt` says where the source of this release is. This package does not check for updates and sends nothing anywhere.

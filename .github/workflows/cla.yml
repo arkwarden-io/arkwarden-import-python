@@ -1,0 +1,118 @@
+name: CLA Assistant
+
+# Enforces the Contributor License Agreement (CLA.md). On every PR it posts a
+# status check; a contributor signs once by commenting the exact phrase below on
+# their PR, and the signature is recorded in `signatures/version1/cla.json` on
+# the `cla-signatures` branch. The check stays green for that contributor on all
+# future PRs. This is what makes the CLA real — without it CLA.md is just text.
+#
+# Bots (Dependabot version and security updates) are allow-listed so automated PRs
+# aren't blocked. Re-trigger a stuck check by commenting `recreate-cla`.
+#
+# Maintainer setup (one-time): the `cla-signatures` branch must ALREADY EXIST —
+# the action writes `signatures/version1/cla.json` onto it but does not create the
+# branch itself, and every run fails with "Branch cla-signatures not found" until
+# it does. Create it empty and never commit the signatures file by hand (the
+# action creates that; a hand-written one makes it fail):
+#
+#   tree=$(git hash-object -t tree /dev/null)
+#   commit=$(git commit-tree "$tree" -m "chore(cla): initialise the signature store")
+#   git push origin "$commit":refs/heads/cla-signatures
+#
+# The branch must NOT be protected, or the action can't push signatures to it.
+#
+# The repo's default workflow permissions can stay read-only: the `permissions:`
+# block below raises this workflow's token above that default, which is the whole
+# point of declaring it. To keep signatures in a SEPARATE private repo, set a PAT
+# as CLA_SIGNATURES_TOKEN (see PERSONAL_ACCESS_TOKEN below).
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_target:
+    types: [opened, synchronize, closed]
+
+# Least-privilege: this workflow runs on `pull_request_target` (base-repo
+# context, with secrets), so the token scopes are kept to exactly what the
+# CLA Assistant action needs — write the signatures file, comment/label the PR,
+# set the status check, and re-run the previously failed CLA run after a
+# signature. `actions: write` is NOT optional: on every pull_request_target run
+# that reaches "all signed", the action unconditionally calls the Actions API
+# (listRepoWorkflows/listWorkflowRuns, then reRunWorkflow when the last run was
+# red — upstream issue cla-assistant/github-action#39). With the explicit
+# permissions block zeroing out `actions`, even the read call 403s ("Resource
+# not accessible by integration") and fails every human-authored PR — including
+# release PRs, which are authored by the RELEASE_PLEASE_TOKEN owner (a human),
+# not github-actions[bot], so the bot guard below does not skip them.
+permissions:
+  actions: write # list + re-run this workflow's previously failed run after signing
+  contents: write # write the signatures file to the cla-signatures branch
+  pull-requests: write # comment + label the PR
+  statuses: write # set the CLA status check
+
+jobs:
+  cla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The bot guard is belt-and-braces with the `allowlist:` below, which already
+      # exempts these two. The allowlist is evaluated INSIDE the action, after it has
+      # fetched the signature store and diffed the committers — so a bot-authored PR
+      # can still fail the job before the exemption is ever consulted (release PRs
+      # did exactly that: "Committers of Pull Request N have to sign the CLA").
+      # Skipping the step outright is deterministic and costs nothing: a CLA is a
+      # human-contributor instrument, and neither release-please nor Dependabot can
+      # sign one.
+      #
+      # NOTE: a skipped step leaves the job green but posts NO status check. That is
+      # fine today; if `license/cla` is ever made a REQUIRED check on main, bot PRs
+      # would then sit unmergeable with a missing check and this needs revisiting.
+      #
+      # The guard checks the PR AUTHOR as well as the actor: on the `closed` event
+      # the actor is the HUMAN who clicked merge, so an actor-only guard let the
+      # action run against bot-authored release PRs — where it fails with
+      # "Resource not accessible by integration" after the allowlist check. A PR
+      # authored by a bot never needs a CLA no matter who touches it. (The
+      # author expression is empty on issue_comment events, which is fine — the
+      # comment path only fires on human comments anyway.)
+      #
+      # Since RELEASE_PLEASE_TOKEN (a fine-grained PAT) took over release-please,
+      # release PRs are authored by the PAT's OWNER — a human, so this guard
+      # deliberately does NOT skip them: the CLA check runs and passes as long as
+      # the owner has signed once.
+      - name: CLA Assistant
+        if: >-
+          github.actor != 'github-actions[bot]' &&
+          github.actor != 'dependabot[bot]' &&
+          github.event.pull_request.user.login != 'github-actions[bot]' &&
+          github.event.pull_request.user.login != 'dependabot[bot]' &&
+          ((github.event.comment.body == 'recreate-cla' ||
+            github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA') ||
+           github.event_name == 'pull_request_target')
+        uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # To store signatures in a SEPARATE private repo instead of this one,
+          # set a PAT with repo scope and PERSONAL_ACCESS_TOKEN below + point
+          # remote-* at that repo.
+          # PERSONAL_ACCESS_TOKEN: ${{ secrets.CLA_SIGNATURES_TOKEN }}
+        with:
+          path-to-signatures: signatures/version1/cla.json
+          path-to-document: https://github.com/arkwarden-io/arkwarden-import-python/blob/main/CLA.md
+          branch: cla-signatures
+          # Exact bots only — NOT a `*[bot]` wildcard, which would exempt every
+          # third-party GitHub App that happens to author a PR from signing the
+          # CLA. dependabot covers routine dep bumps and GitHub's automatic
+          # security updates (.github/dependabot.yml is this repo's updater);
+          # github-actions covers PRs opened by our own workflows.
+          allowlist: dependabot[bot],github-actions[bot],IgnatG,arkwarden-io
+          # This action locks a PR's conversation on merge by DEFAULT
+          # (lock-pullrequest-aftermerge=true). Keep merged PR conversations open
+          # so post-merge follow-ups and bot comments still land — locking a
+          # merged PR only destroys context.
+          lock-pullrequest-aftermerge: false
+          custom-pr-sign-comment: I have read the CLA Document and I hereby sign the CLA
+          custom-notsigned-prcomment: >-
+            Thanks for your contribution! Before we can merge it, please read our
+            [Contributor License Agreement](https://github.com/arkwarden-io/arkwarden-import-python/blob/main/CLA.md)
+            and sign it by posting the comment below in this PR.

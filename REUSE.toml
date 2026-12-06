@@ -1,0 +1,13 @@
+# Copyright 2026 Gabriel Ignat
+# SPDX-License-Identifier: Apache-2.0
+
+# Copyright and licence of the files that carry no header of their own
+# (https://reuse.software/spec-3.3/): JSON, Markdown, YAML and the generated
+# files. A file with its own header keeps it ("closest").
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "Copyright 2026 Gabriel Ignat"
+SPDX-License-Identifier = "Apache-2.0"

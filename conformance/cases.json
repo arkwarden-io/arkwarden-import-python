@@ -1,0 +1,315 @@
+{
+  "description": "Offline cases: each runs one command of the binary on a fixture output directory ({dir} is a copy of it, or an empty directory) and compares the document with the golden as data. The binary directly, the Python client and the TypeScript client all run them. A case with exit 2 must raise in the clients.",
+  "cases": [
+    {
+      "id": "version",
+      "method": "version",
+      "args": [
+        "version",
+        "--format",
+        "json"
+      ],
+      "exit": 0,
+      "kind": "version",
+      "golden": "documents/version/aws.json",
+      "ignore": [
+        "version",
+        "commit"
+      ]
+    },
+    {
+      "id": "report-full",
+      "fixture": "run-full",
+      "method": "report",
+      "args": [
+        "report",
+        "{dir}",
+        "--format",
+        "json"
+      ],
+      "options": {
+        "out": "{dir}"
+      },
+      "exit": 0,
+      "kind": "report",
+      "golden": "documents/report/full.json"
+    },
+    {
+      "id": "report-sample",
+      "fixture": "run-sample",
+      "method": "report",
+      "args": [
+        "report",
+        "{dir}",
+        "--format",
+        "json"
+      ],
+      "options": {
+        "out": "{dir}"
+      },
+      "exit": 0,
+      "kind": "report",
+      "golden": "documents/report/sample.json"
+    },
+    {
+      "id": "report-empty",
+      "fixture": "run-empty",
+      "method": "report",
+      "args": [
+        "report",
+        "{dir}",
+        "--format",
+        "json"
+      ],
+      "options": {
+        "out": "{dir}"
+      },
+      "exit": 0,
+      "kind": "report",
+      "golden": "documents/report/empty.json"
+    },
+    {
+      "id": "report-interrupted",
+      "fixture": "run-interrupted",
+      "method": "report",
+      "args": [
+        "report",
+        "{dir}",
+        "--format",
+        "json"
+      ],
+      "options": {
+        "out": "{dir}"
+      },
+      "exit": 0,
+      "kind": "report",
+      "golden": "documents/report/interrupted.json"
+    },
+    {
+      "id": "export-inventory",
+      "fixture": "run-full",
+      "method": "export",
+      "args": [
+        "export",
+        "{dir}",
+        "--schema",
+        "inventory",
+        "--started-at",
+        "2026-12-01T10:00:00Z",
+        "--finished-at",
+        "2026-12-01T10:05:00Z"
+      ],
+      "options": {
+        "out": "{dir}",
+        "schema": "inventory",
+        "started-at": "2026-12-01T10:00:00Z",
+        "finished-at": "2026-12-01T10:05:00Z"
+      },
+      "exit": 0,
+      "kind": "inventory",
+      "golden": "documents/inventory/full.json"
+    },
+    {
+      "id": "export-run",
+      "fixture": "run-full",
+      "method": "export",
+      "args": [
+        "export",
+        "{dir}",
+        "--schema",
+        "run",
+        "--started-at",
+        "2026-12-01T10:00:00Z",
+        "--finished-at",
+        "2026-12-01T10:05:00Z"
+      ],
+      "options": {
+        "out": "{dir}",
+        "schema": "run",
+        "started-at": "2026-12-01T10:00:00Z",
+        "finished-at": "2026-12-01T10:05:00Z"
+      },
+      "exit": 0,
+      "kind": "run",
+      "golden": "documents/run/import.json"
+    },
+    {
+      "id": "export-gate",
+      "fixture": "run-full",
+      "method": "export",
+      "args": [
+        "export",
+        "{dir}",
+        "--schema",
+        "gate",
+        "--started-at",
+        "2026-12-01T10:00:00Z",
+        "--finished-at",
+        "2026-12-01T10:05:00Z"
+      ],
+      "options": {
+        "out": "{dir}",
+        "schema": "gate",
+        "started-at": "2026-12-01T10:00:00Z",
+        "finished-at": "2026-12-01T10:05:00Z"
+      },
+      "exit": 0,
+      "kind": "gate",
+      "golden": "documents/gate/full.json"
+    },
+    {
+      "id": "export-graph",
+      "fixture": "run-full",
+      "method": "export",
+      "args": [
+        "export",
+        "{dir}",
+        "--schema",
+        "graph",
+        "--started-at",
+        "2026-12-01T10:00:00Z",
+        "--finished-at",
+        "2026-12-01T10:05:00Z"
+      ],
+      "options": {
+        "out": "{dir}",
+        "schema": "graph",
+        "started-at": "2026-12-01T10:00:00Z",
+        "finished-at": "2026-12-01T10:05:00Z"
+      },
+      "exit": 0,
+      "kind": "graph",
+      "golden": "documents/graph/full.json"
+    },
+    {
+      "id": "export-ocsf-inventory",
+      "fixture": "run-full",
+      "method": "export",
+      "args": [
+        "export",
+        "{dir}",
+        "--schema",
+        "ocsf-inventory",
+        "--started-at",
+        "2026-12-01T10:00:00Z",
+        "--finished-at",
+        "2026-12-01T10:05:00Z"
+      ],
+      "options": {
+        "out": "{dir}",
+        "schema": "ocsf-inventory",
+        "started-at": "2026-12-01T10:00:00Z",
+        "finished-at": "2026-12-01T10:05:00Z"
+      },
+      "exit": 0,
+      "kind": "ocsf-inventory",
+      "golden": "documents/ocsf-inventory/full.json"
+    },
+    {
+      "id": "export-ocsf-findings",
+      "fixture": "run-full",
+      "method": "export",
+      "args": [
+        "export",
+        "{dir}",
+        "--schema",
+        "ocsf-findings",
+        "--started-at",
+        "2026-12-01T10:00:00Z",
+        "--finished-at",
+        "2026-12-01T10:05:00Z"
+      ],
+      "options": {
+        "out": "{dir}",
+        "schema": "ocsf-findings",
+        "started-at": "2026-12-01T10:00:00Z",
+        "finished-at": "2026-12-01T10:05:00Z"
+      },
+      "exit": 0,
+      "kind": "ocsf-findings",
+      "golden": "documents/ocsf-findings/full.json"
+    },
+    {
+      "id": "export-drift-summary",
+      "fixture": "run-drift",
+      "method": "export",
+      "args": [
+        "export",
+        "{dir}",
+        "--schema",
+        "drift-summary",
+        "--started-at",
+        "2026-12-01T10:00:00Z",
+        "--finished-at",
+        "2026-12-01T10:05:00Z"
+      ],
+      "options": {
+        "out": "{dir}",
+        "schema": "drift-summary",
+        "started-at": "2026-12-01T10:00:00Z",
+        "finished-at": "2026-12-01T10:05:00Z"
+      },
+      "exit": 0,
+      "kind": "drift-summary",
+      "golden": "documents/drift-summary/full.json"
+    },
+    {
+      "id": "export-run-drift",
+      "fixture": "run-drift",
+      "method": "export",
+      "args": [
+        "export",
+        "{dir}",
+        "--schema",
+        "run",
+        "--command",
+        "drift",
+        "--started-at",
+        "2026-12-01T10:00:00Z",
+        "--finished-at",
+        "2026-12-01T10:05:00Z"
+      ],
+      "options": {
+        "out": "{dir}",
+        "schema": "run",
+        "command": "drift",
+        "started-at": "2026-12-01T10:00:00Z",
+        "finished-at": "2026-12-01T10:05:00Z"
+      },
+      "exit": 0,
+      "kind": "run",
+      "golden": "documents/run/drift.json"
+    },
+    {
+      "id": "report-no-directory",
+      "fixture": null,
+      "method": "report",
+      "args": [
+        "report",
+        "{dir}/missing",
+        "--format",
+        "json"
+      ],
+      "options": {
+        "out": "{dir}/missing"
+      },
+      "exit": 2
+    },
+    {
+      "id": "export-no-report",
+      "fixture": null,
+      "method": "export",
+      "args": [
+        "export",
+        "{dir}",
+        "--schema",
+        "inventory"
+      ],
+      "options": {
+        "out": "{dir}",
+        "schema": "inventory"
+      },
+      "exit": 2
+    }
+  ]
+}

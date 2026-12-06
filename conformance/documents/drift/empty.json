@@ -1,0 +1,20 @@
+{
+  "schema": "arkwarden-import/drift/v1",
+  "schema_version": 1,
+  "drift_found": false,
+  "totals": {
+    "roots": 0,
+    "failed": 0,
+    "changes": 0,
+    "written": 0,
+    "kept": 0,
+    "rejected_by_plan": 0,
+    "rejected_by_check": 0,
+    "manual": 0,
+    "secret": 0,
+    "not_assessable": 0,
+    "absorbed": 0
+  },
+  "roots": [],
+  "changes": []
+}

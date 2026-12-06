@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkwarden-io.github.io/arkwarden-import/schemas/selection-v1.schema.json",
+  "title": "arkwarden-import selection file, version 1",
+  "description": "The YAML file arkwarden-import discover writes and import --selection reads: which of the listed resources to import. It has one entry per resource discover found, each included or not by the default rules, and rules that decide the resources without an entry. People edit it, so the document is YAML, validated as JSON.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version"],
+  "properties": {
+    "version": {"const": 1},
+    "defaults": {
+      "description": "Decides the resources that neither the entries nor the rules decide, such as resources created since discover ran.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "include": {"type": "boolean"}
+      }
+    },
+    "rules": {
+      "description": "Evaluated in order: the last rule that matches a resource decides it. Each has one of include and exclude.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/rule"}
+    },
+    "resources": {
+      "description": "The listed resources, each with its decision.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/resource"}
+    }
+  },
+  "$defs": {
+    "patterns": {
+      "description": "Glob patterns, in which * matches any text: one string or a list of them.",
+      "oneOf": [
+        {"type": "string"},
+        {"type": "array", "items": {"type": "string"}}
+      ]
+    },
+    "match": {
+      "description": "Selects the resources every field given matches. Tags match by key: { owner: \"\" } matches the resources without the tag.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {"$ref": "#/$defs/patterns"},
+        "id": {"$ref": "#/$defs/patterns"},
+        "name": {"$ref": "#/$defs/patterns"},
+        "owner": {"description": "Who owns the resource: the value of the first tag the import's --owner-keys name (owner, Owner, team, Team by default) that it has. An owner of \"\" matches the resources with none.", "$ref": "#/$defs/patterns"},
+        "tags": {
+          "type": "object",
+          "additionalProperties": {"$ref": "#/$defs/patterns"}
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "oneOf": [
+        {"required": ["include"]},
+        {"required": ["exclude"]}
+      ],
+      "properties": {
+        "include": {"$ref": "#/$defs/match"},
+        "exclude": {"$ref": "#/$defs/match"}
+      }
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "include"],
+      "properties": {
+        "type": {"type": "string"},
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "scope": {"description": "Where discover listed it: provider, account and region, such as aws/123456789012/eu-west-2.", "type": "string"},
+        "service": {"description": "The service that listed it.", "type": "string"},
+        "tags": {"type": "object", "additionalProperties": {"type": "string"}},
+        "include": {"type": "boolean"},
+        "reason": {"description": "Why the default rules exclude the resource.", "type": "string"},
+        "note": {"description": "For people; arkwarden-import keeps it.", "type": "string"},
+        "new": {"description": "Marks a resource discover found after the file was first written; remove the mark once the entry is reviewed.", "type": "boolean"}
+      }
+    }
+  }
+}

@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+# Copyright 2026 Gabriel Ignat
+# SPDX-License-Identifier: Apache-2.0
+"""Check that the vendored files are the ones in arkwarden-io/arkwarden-import.
+
+    scripts/check-vendored                    # against main on GitHub
+    scripts/check-vendored --ref v0.1.0       # against another branch, tag or commit
+    scripts/check-vendored --checkout PATH    # against a local checkout (its working tree)
+
+Three sets of files are copies, byte for byte, of files of ArkWarden Import,
+and a change to any of them lands there first:
+
+    upstream/schemas/*.schema.json   <-  schemas/*.schema.json
+    upstream/contract.json           <-  internal/cli/testdata/cli_contract.golden.json
+    conformance/**                   <-  conformance/**
+
+It fails (exit 1) on a file that differs, is missing or is extra, and when a
+sha256 in upstream/UPSTREAM.json is not the one of the file. Exit 2 means the
+canonical files could not be read at all. A set that does not exist in
+arkwarden-import (yet) is reported and skipped, not failed.
+
+Set GITHUB_TOKEN to lift the rate limit of the GitHub API, which lists the
+canonical directories; the files themselves come from raw.githubusercontent.com.
+"""
+
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import hashlib
+import json
+import os
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+REPO = "arkwarden-io/arkwarden-import"
+
+
+@dataclass(frozen=True)
+class Vendored:
+    """A directory (or one file) here that copies a directory (or one file) there."""
+
+    local: str
+    canonical: str
+    pattern: str = "*"  # which files of the directory, by their path inside it
+    recursive: bool = True  # False: only the files directly in the directory
+    single_file: bool = False
+
+
+VENDORED = (
+    # Only the files directly in schemas/: not schemas/ocsf/, and not embed.go.
+    Vendored("upstream/schemas", "schemas", "*.schema.json", recursive=False),
+    Vendored("upstream/contract.json", "internal/cli/testdata/cli_contract.golden.json", single_file=True),
+    Vendored("conformance", "conformance"),
+)
+
+
+class CannotCheck(Exception):
+    pass
+
+
+def _request(url: str, token: str | None) -> bytes | None:
+    """The body of a GET, or None if the answer is 404."""
+    req = urllib.request.Request(url, headers={"User-Agent": "arkwarden-check-vendored"})  # noqa: S310
+    if token and url.startswith("https://api.github.com/"):
+        req.add_header("Authorization", f"Bearer {token}")
+        req.add_header("Accept", "application/vnd.github+json")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as response:  # noqa: S310
+            return response.read()
+    except urllib.error.HTTPError as err:
+        if err.code == 404:
+            return None
+        raise CannotCheck(f"{url}: HTTP {err.code} {err.reason}") from err
+    except (urllib.error.URLError, TimeoutError) as err:
+        raise CannotCheck(f"{url}: {err}") from err
+
+
+class Remote:
+    """The canonical files, read from GitHub."""
+
+    def __init__(self, ref: str, token: str | None) -> None:
+        self.ref, self.token = ref, token
+
+    def list(self, directory: str) -> dict[str, None] | None:
+        """The files under a directory (paths inside it), or None if there is no such directory."""
+        url = f"https://api.github.com/repos/{REPO}/git/trees/{urllib.parse.quote(self.ref)}:{directory}?recursive=1"
+        body = _request(url, self.token)
+        if body is None:
+            return None
+        tree = json.loads(body)
+        if tree.get("truncated"):
+            raise CannotCheck(f"{directory}: the listing is truncated")
+        return {e["path"]: None for e in tree["tree"] if e["type"] == "blob"}
+
+    def read(self, path: str) -> bytes | None:
+        quoted = urllib.parse.quote(path)
+        return _request(f"https://raw.githubusercontent.com/{REPO}/{urllib.parse.quote(self.ref)}/{quoted}", self.token)
+
+
+class Checkout:
+    """The canonical files, read from a local checkout of arkwarden-import."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+
+    def list(self, directory: str) -> dict[str, None] | None:
+        base = self.path / directory
+        if not base.is_dir():
+            return None
+        return {p.relative_to(base).as_posix(): None for p in sorted(base.rglob("*")) if p.is_file()}
+
+    def read(self, path: str) -> bytes | None:
+        target = self.path / path
+        return target.read_bytes() if target.is_file() else None
+
+
+def matching(names: list[str], v: Vendored) -> list[str]:
+    return sorted(n for n in names if fnmatch.fnmatchcase(n, v.pattern) and (v.recursive or "/" not in n))
+
+
+def check_set(root: Path, source: Remote | Checkout, v: Vendored, problems: list[str], notes: list[str]) -> int:
+    """Compare one set. Returns how many files were compared."""
+    if v.single_file:
+        data = source.read(v.canonical)
+        if data is None:
+            problems.append(f"{v.canonical}: not found in {REPO}")
+            return 0
+        here = root / v.local
+        name = here.name
+        ours = {name: here} if here.is_file() else {}
+        theirs = {name: data}
+    else:
+        listing = source.list(v.canonical)
+        local_dir = root / v.local
+        local_names = (
+            [p.relative_to(local_dir).as_posix() for p in local_dir.rglob("*") if p.is_file()]
+            if local_dir.is_dir()
+            else []
+        )
+        if listing is None:
+            if local_names:
+                notes.append(
+                    f"{v.local}/: {v.canonical}/ does not exist in {REPO} (yet), so there is nothing to compare"
+                )
+            else:
+                problems.append(f"{v.local}/ is missing, and so is {v.canonical}/ in {REPO}")
+            return 0
+        ours = {n: local_dir / n for n in matching(local_names, v)}
+        theirs = {}
+        for name in matching(list(listing), v):
+            body = source.read(f"{v.canonical}/{name}")
+            if body is None:
+                raise CannotCheck(f"{v.canonical}/{name} is listed but cannot be read")
+            theirs[name] = body
+
+    for name in sorted(set(ours) | set(theirs)):
+        label = v.local if v.single_file else f"{v.local}/{name}"
+        if name not in ours:
+            problems.append(f"{label}: missing here, it is in {REPO}")
+        elif name not in theirs:
+            problems.append(f"{label}: not in {REPO}")
+        elif ours[name].read_bytes() != theirs[name]:
+            problems.append(f"{label}: differs from {REPO}")
+    return len(set(ours) & set(theirs))
+
+
+def check_upstream_json(root: Path, problems: list[str]) -> None:
+    """upstream/UPSTREAM.json says which files were copied, with their sha256."""
+    path = root / "upstream" / "UPSTREAM.json"
+    if not path.is_file():
+        problems.append("upstream/UPSTREAM.json is missing")
+        return
+    recorded = json.loads(path.read_text(encoding="utf-8")).get("files", {})
+    on_disk = {
+        p.relative_to(root / "upstream").as_posix()
+        for p in sorted((root / "upstream").rglob("*.json"))
+        if p.name != "UPSTREAM.json"
+    }
+    for name in sorted(on_disk | set(recorded)):
+        file = root / "upstream" / name
+        if name not in recorded:
+            problems.append(f"upstream/{name}: not listed in upstream/UPSTREAM.json")
+        elif not file.is_file():
+            problems.append(f"upstream/{name}: listed in upstream/UPSTREAM.json but missing")
+        elif hashlib.sha256(file.read_bytes()).hexdigest() != recorded[name]:
+            problems.append(f"upstream/{name}: its sha256 is not the one in upstream/UPSTREAM.json")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--ref", default="main", help="branch, tag or commit of arkwarden-import (default: main)")
+    parser.add_argument("--checkout", type=Path, help="a local checkout of arkwarden-import, instead of GitHub")
+    parser.add_argument("--root", type=Path, default=ROOT, help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+
+    source: Remote | Checkout
+    if args.checkout:
+        source, origin = Checkout(args.checkout.expanduser()), str(args.checkout)
+    else:
+        source, origin = Remote(args.ref, os.environ.get("GITHUB_TOKEN") or None), f"{REPO}@{args.ref}"
+
+    problems: list[str] = []
+    notes: list[str] = []
+    compared = 0
+    try:
+        for v in VENDORED:
+            compared += check_set(args.root, source, v, problems, notes)
+    except CannotCheck as err:
+        print(f"cannot check against {origin}: {err}", file=sys.stderr)
+        return 2
+    check_upstream_json(args.root, problems)
+
+    in_actions = os.environ.get("GITHUB_ACTIONS") == "true"
+    for note in notes:
+        print(f"::warning::{note}" if in_actions else f"note: {note}")
+    if problems:
+        print(f"the vendored files do not match {origin}:", file=sys.stderr)
+        for problem in problems:
+            print(f"  {problem}", file=sys.stderr)
+        print("a change to them lands in arkwarden-import first, then is copied here unchanged", file=sys.stderr)
+        return 1
+    print(f"{compared} vendored files match {origin}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

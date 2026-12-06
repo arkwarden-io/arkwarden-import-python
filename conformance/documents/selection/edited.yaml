@@ -1,0 +1,18 @@
+version: 1
+defaults:
+  include: true
+rules:
+  - exclude: { type: aws_cloudwatch_log_group, id: "/aws/lambda/*" }
+  - include: { type: [aws_cloudwatch_log_group], name: "*keep*" }
+resources:
+  - type: aws_vpc
+    id: vpc-default
+    include: false
+    reason: default VPC, which AWS creates in every region
+  - type: aws_vpc
+    id: vpc-0abc1234
+    include: true
+  - type: aws_s3_bucket
+    id: old-archive
+    include: false
+    note: legacy bucket, to be deleted

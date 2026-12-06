@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkwarden-io.github.io/arkwarden-import/schemas/verify-v1.schema.json",
+  "title": "arkwarden-import verify results, version 1",
+  "description": "What arkwarden-import verify writes into _reports/verify.json, and prints with --format json: one entry for each root it checked, in the roots' order (for a root that environments share, one for each environment it planned), with the checks of the verification gate, what the scanners found, or why the root couldn't be checked. The document is an array and has no schema_version: its version is the name of this file. A root that couldn't be checked has an error and an empty checks array, never null; a run with no result is an empty array.",
+  "type": "array",
+  "items": {"$ref": "#/$defs/root"},
+  "$defs": {
+    "root": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "checks"],
+      "properties": {
+        "path": {"type": "string"},
+        "environment": {"type": "string"},
+        "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}},
+        "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+        "error": {"type": "string"}
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "passed"],
+      "properties": {
+        "name": {"enum": ["G1 format", "G2 validate", "G3 plan", "G4 standards", "G5 scanners", "G6 secrets", "G7 determinism", "G8 moves"]},
+        "passed": {"type": "boolean"},
+        "skipped": {"type": "boolean"},
+        "details": {"type": "array", "items": {"type": "string"}},
+        "reason": {"enum": ["not_run", "tool_missing"]}
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "scanner", "rule"],
+      "properties": {
+        "root": {"type": "string"},
+        "environment": {"type": "string"},
+        "address": {"type": "string"},
+        "type": {"type": "string"},
+        "id": {"type": "string"},
+        "scope": {"type": "string"},
+        "service": {"type": "string"},
+        "scanner": {"type": "string"},
+        "rule": {"type": "string"},
+        "severity": {"type": "string"},
+        "location": {"type": "string"},
+        "message": {"type": "string"}
+      }
+    }
+  }
+}

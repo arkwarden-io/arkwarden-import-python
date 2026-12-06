@@ -1,0 +1,253 @@
+# Copyright 2026 Gabriel Ignat
+# SPDX-License-Identifier: Apache-2.0
+"""The packaging scripts: wheels built from a test release."""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import platform
+import subprocess
+import sys
+import tarfile
+import zipfile
+from pathlib import Path
+
+import fetch_release
+import pytest
+from conftest import SCRIPTS, posix
+from pkgcommon import CLOUDS, PLATFORMS, archive_name, parse_version, sha256_file, unpack
+
+VERSION = parse_version("v0.1.0")
+
+
+def host_platform():
+    machine = {"x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64", "arm64": "arm64"}[platform.machine().lower()]
+    goos = {"linux": "linux", "darwin": "darwin", "win32": "windows"}[sys.platform]
+    return next(p for p in PLATFORMS if (p.goos, p.goarch) == (goos, machine))
+
+
+# ------------------------------------------------------------------ versions
+
+
+@pytest.mark.parametrize(
+    ("tag", "pypi"),
+    [
+        ("v0.1.0", "0.1.0"),
+        ("0.2.3", "0.2.3"),
+        ("v0.1.0-rc.1", "0.1.0rc1"),
+        ("v1.0.0-beta.2", "1.0.0b2"),
+    ],
+)
+def test_a_tag_in_pypi_s_form(tag, pypi):
+    version = parse_version(tag)
+    assert version.pypi == pypi
+    assert version.tag == f"v{version.go}"
+
+
+@pytest.mark.parametrize("tag", ["v1", "latest", "v1.2.3-dirty", "v1.2.3+build", "v1.2.3-rc", "../v1.2.3"])
+def test_a_tag_that_is_not_a_version_is_refused(tag):
+    with pytest.raises(ValueError, match="not a version"):
+        parse_version(tag)
+
+
+def test_a_prerelease_is_one():
+    assert parse_version("v0.1.0-rc.1").prerelease and not parse_version("v0.1.0").prerelease
+
+
+# ------------------------------------------------------------------ the release's checksums
+
+
+def test_the_signed_checksums_are_read_and_compared(tmp_path):
+    (tmp_path / "a.tar.gz").write_bytes(b"one")
+    (tmp_path / "b.tar.gz").write_bytes(b"two")
+    sums = fetch_release.read_sums_text(
+        f"{hashlib.sha256(b'one').hexdigest()}  a.tar.gz\n{hashlib.sha256(b'other').hexdigest()}  b.tar.gz\n"
+    )
+    assert fetch_release.check_archives(tmp_path, sums, ["a.tar.gz"]) is None
+    assert "does not match" in (fetch_release.check_archives(tmp_path, sums, ["a.tar.gz", "b.tar.gz"]) or "")
+    assert "not in the signed" in (fetch_release.check_archives(tmp_path, sums, ["c.tar.gz"]) or "")
+
+
+# ------------------------------------------------------------------ archives
+
+
+def test_an_archive_cannot_write_outside_where_it_is_unpacked(tmp_path):
+    evil = tmp_path / "evil.tar.gz"
+    with tarfile.open(evil, "w:gz") as tf:
+        data = b"x"
+        info = tarfile.TarInfo("../escape")
+        info.size = 1
+        import io
+
+        tf.addfile(info, io.BytesIO(data))
+    with pytest.raises(ValueError, match="outside"):
+        unpack(evil, tmp_path / "out", PLATFORMS[0])
+    assert not (tmp_path / "escape").exists()
+
+
+# ------------------------------------------------------------------ wheels
+
+
+@pytest.fixture(scope="module")
+def wheels(release, tmp_path_factory) -> Path:
+    out = tmp_path_factory.mktemp("wheels")
+    subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS / "build_wheels.py"),
+            "--version",
+            "v0.1.0",
+            "--archives",
+            str(release),
+            "--out",
+            str(out),
+        ],
+        check=True,
+        capture_output=True,
+    )
+    return out
+
+
+def test_a_wheel_for_every_cloud_and_platform(wheels):
+    names = {p.name for p in wheels.glob("*.whl")}
+    expected = {
+        f"arkwarden_import_{cloud}-0.1.0-py3-none-{'.'.join(p.wheel_tags)}.whl" for cloud in CLOUDS for p in PLATFORMS
+    }
+    assert names == expected and len(names) == 18
+
+
+def test_linux_wheels_carry_the_tags_of_glibc_and_musl(wheels):
+    wheel = next(wheels.glob("arkwarden_import_aws-0.1.0-py3-none-manylinux*x86_64*.whl"))
+    assert "musllinux_1_1_x86_64" in wheel.name and "manylinux_2_17_x86_64" in wheel.name
+    with zipfile.ZipFile(wheel) as zf:
+        wheel_file = zf.read("arkwarden_import_aws-0.1.0.dist-info/WHEEL").decode()
+    assert wheel_file.count("Tag: py3-none-") == 3
+
+
+def test_a_wheel_s_record_matches_its_files(wheels):
+    for wheel in wheels.glob("*.whl"):
+        with zipfile.ZipFile(wheel) as zf:
+            record = zf.read(next(n for n in zf.namelist() if n.endswith(".dist-info/RECORD"))).decode().splitlines()
+            listed = {}
+            for line in record:
+                name, digest, size = line.split(",")
+                listed[name] = (digest, size)
+            assert set(listed) == set(zf.namelist())
+            for name, (digest, size) in listed.items():
+                if name.endswith("RECORD"):
+                    assert digest == "" and size == ""
+                    continue
+                data = zf.read(name)
+                assert (
+                    digest == "sha256=" + base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
+                )
+                assert int(size) == len(data)
+
+
+def test_the_binary_in_a_wheel_is_the_one_in_the_archive_and_executable(release, wheels):
+    for cloud in CLOUDS:
+        for p in PLATFORMS:
+            wheel = next(wheels.glob(f"arkwarden_import_{cloud}-0.1.0-py3-none-{'.'.join(p.wheel_tags)}.whl"))
+            unpacked = unpack(release / archive_name(VERSION, cloud, p), wheels / "u" / cloud / p.goos / p.goarch, p)
+            with zipfile.ZipFile(wheel) as zf:
+                info = zf.getinfo(f"arkwarden_import_{cloud}/bin/arkwarden-import{p.exe}")
+                assert hashlib.sha256(zf.read(info)).hexdigest() == sha256_file(unpacked.binary)
+                assert (info.external_attr >> 16) & 0o777 == 0o755
+                source = zf.read(f"arkwarden_import_{cloud}/SOURCE.txt").decode()
+            assert f"binary sha256:  {sha256_file(unpacked.binary)}" in source and "v0.1.0" in source
+
+
+def test_a_wheel_carries_the_licences_of_the_binary(wheels):
+    wheel = next(wheels.glob("arkwarden_import_azure-0.1.0-py3-none-win_arm64.whl"))
+    with zipfile.ZipFile(wheel) as zf:
+        names = zf.namelist()
+        metadata = zf.read("arkwarden_import_azure-0.1.0.dist-info/METADATA").decode()
+    for licence in ("LICENSE", "NOTICE", "LICENSES/MPL-2.0.txt", "LICENSES/Apache-2.0.txt", "SOURCE.txt"):
+        assert f"arkwarden_import_azure-0.1.0.dist-info/licenses/{licence}" in names
+        assert f"License-File: {licence}" in metadata
+    assert "License-Expression: AGPL-3.0-only AND MPL-2.0 AND Apache-2.0" in metadata
+    assert "Name: arkwarden-import-azure" in metadata and "Requires-Dist" not in metadata
+
+
+def test_building_twice_gives_the_same_wheel(release, wheels, tmp_path):
+    subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS / "build_wheels.py"),
+            "--version",
+            "v0.1.0",
+            "--archives",
+            str(release),
+            "--out",
+            str(tmp_path),
+            "--clouds",
+            "google",
+            "--platforms",
+            "linux/amd64",
+        ],
+        check=True,
+        capture_output=True,
+    )
+    again = next(tmp_path.glob("*.whl"))
+    assert sha256_file(again) == sha256_file(wheels / again.name)
+
+
+def test_a_missing_archive_stops_the_build(release, tmp_path):
+    partial = tmp_path / "partial"
+    partial.mkdir()
+    done = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS / "build_wheels.py"),
+            "--version",
+            "v0.1.0",
+            "--archives",
+            str(partial),
+            "--out",
+            str(tmp_path / "o"),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode == 1 and "missing" in done.stderr
+
+
+@posix
+def test_the_wheel_for_this_machine_installs_with_pip_and_runs(wheels, tmp_path):
+    p = host_platform()
+    wheel = next(wheels.glob(f"arkwarden_import_aws-0.1.0-py3-none-{'.'.join(p.wheel_tags)}.whl"))
+    venv = tmp_path / "venv"
+    subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
+    python = venv / "bin" / "python"
+    subprocess.run(
+        [str(python), "-m", "pip", "install", "-q", "--no-index", str(wheel)], check=True, capture_output=True
+    )
+    done = subprocess.run(
+        [
+            str(python),
+            "-c",
+            "import arkwarden_import_aws as m, subprocess; print(subprocess.run([m.binary_path(), 'version'], capture_output=True, text=True).stdout)",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert json.loads(done.stdout)["contract"] == 1
+
+
+def test_the_checked_in_packages_agree_on_one_version():
+    result = subprocess.run(
+        [sys.executable, str(SCRIPTS / "set_version.py"), "--check"], capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_stamping_a_prerelease_reaches_every_package():
+    import set_version
+
+    stamped = set_version.stamp_all(parse_version("v1.2.3-rc.4"))
+    text = "\n".join(stamped.values())
+    assert text.count("1.2.3rc4") >= 5
+    assert "arkwarden-import-types==1.2.3rc4" in text

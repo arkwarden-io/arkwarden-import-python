@@ -1,0 +1,232 @@
+name: release
+
+# Builds the Python packages of one ArkWarden Import release and publishes them to PyPI.
+#
+# Manual only. It takes the tag of a release of arkwarden-io/arkwarden-import that has been published
+# and checked, repackages that release's signed archives (nothing is compiled here), tests the result
+# on every platform it has a binary for, and then, unless dry_run is set, publishes: the binary
+# packages first, then the types, then the client, which names them. A published version can't be
+# replaced, so a failed run is run again, not given another version; versions that are already
+# there are skipped.
+#
+# With dry_run (the default) it does everything but publish: the packages are built, checked
+# (twine check) and installed and run on Linux (glibc and musl), macOS and Windows, and are kept
+# as the `packages` artifact.
+#
+# Trusted publishing, so there is no token to keep: one trusted publisher on PyPI for each of
+# arkwarden-import, arkwarden-import-types and arkwarden-import-aws, -azure, -google, naming the
+# repository arkwarden-io/arkwarden-import-python, the workflow release.yml and the environment
+# `pypi`. A project that doesn't exist yet takes a "pending" publisher.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The ArkWarden Import release to package, such as v0.1.0 or v0.1.0-rc.1"
+        required: true
+        type: string
+      dry_run:
+        description: "Build, check and test everything, publish nothing"
+        required: true
+        default: true
+        type: boolean
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # Download the release's archives and check them: the cosign signature of the checksum file, each archive
+  # against it, and each archive's build provenance. Nothing leaves this job unverified.
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Check the tag is a version this repository publishes
+        id: version
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]] || { echo "::error::not a release tag: $TAG"; exit 1; }
+          echo "version=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Download and verify the archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.version }}
+        run: python scripts/fetch_release.py --version "$TAG" --out work/archives
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archives
+          path: work/archives
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  # Build every package. This job holds no publish capability (no id-token, no environment, no
+  # token): whatever runs here, the dependency tree included, can only hand over files, which the
+  # jobs that publish check against the checksums computed here.
+  build:
+    needs: fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      sums_sha256: ${{ steps.sums.outputs.sums_sha256 }}
+    env:
+      TAG: ${{ needs.fetch.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: archives
+          path: work/archives
+      - run: pip install -r requirements-dev.txt
+      - name: Put the release's version in every package
+        run: python scripts/set_version.py "$TAG"
+      - name: Test, with this version
+        run: |
+          python scripts/generate.py --check
+          (cd python/types && python -m pytest)
+          (cd python/client && python -m pytest)
+      - name: Binary wheels, from the release archives
+        run: python scripts/build_wheels.py --version "$TAG" --archives work/archives --out dist/python
+      - name: Types and client
+        run: |
+          python -m build --no-isolation python/types --outdir dist/python
+          python -m build --no-isolation python/client --outdir dist/python
+      - name: Check the packages
+        run: |
+          pip install twine==6.2.0
+          twine check --strict dist/python/*
+          ls dist/python
+      - name: Checksums
+        id: sums
+        run: |
+          (cd dist && sha256sum -- python/* > SHA256SUMS)
+          echo "sums_sha256=$(sha256sum dist/SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  # Install the packages and run the binary, on the systems it is published for. The packages come
+  # from the artifact, not from an index; only their dependencies (pydantic ...) do.
+  smoke:
+    needs: [fetch, build]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-15, macos-15-intel, windows-latest, windows-11-arm]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - name: Python, for each cloud
+        shell: bash
+        run: |
+          for cloud in aws azure google; do
+            python scripts/smoke.py --wheels dist/python --cloud "$cloud"
+          done
+
+  # The same on musl: the one Linux wheel carries the tags of glibc and musl, because the binary is static.
+  smoke-musl:
+    needs: [fetch, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    # The runner's own node doesn't run on musl, so the actions run on the container's: hence node.
+    container: node:24-alpine
+    steps:
+      - name: Python, git and the tools the scripts use
+        run: apk add --no-cache python3 py3-pip git
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - run: |
+          for cloud in aws azure google; do
+            python3 scripts/smoke.py --wheels dist/python --cloud "$cloud"
+          done
+
+  # Everything below holds the publish capability, so it runs nothing from the repository or its
+  # dependencies: it checks the files against the checksums `build` made, and uploads them.
+  publish-pypi:
+    needs: [build, smoke, smoke-musl]
+    if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write # PyPI trusted publishing, and the PEP 740 attestations
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - name: Verify the packages are the ones that were built
+        env:
+          EXPECTED_SUMS_SHA256: ${{ needs.build.outputs.sums_sha256 }}
+        run: |
+          set -euo pipefail
+          cd dist
+          echo "${EXPECTED_SUMS_SHA256}  SHA256SUMS" | sha256sum --check --strict
+          sha256sum --check --strict SHA256SUMS
+      # The binaries first, then the types, then the client, which needs them. skip-existing makes a run
+      # that was cut short safe to run again.
+      - name: Stage the files in the order they are published
+        run: |
+          mkdir -p stage/1-binaries stage/2-types stage/3-client
+          mv dist/python/arkwarden_import_aws-* dist/python/arkwarden_import_azure-* dist/python/arkwarden_import_google-* stage/1-binaries/
+          mv dist/python/arkwarden_import_types-* stage/2-types/
+          mv dist/python/arkwarden_import-* stage/3-client/
+          ls -R stage
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: stage/1-binaries
+          skip-existing: true
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: stage/2-types
+          skip-existing: true
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: stage/3-client
+          skip-existing: true

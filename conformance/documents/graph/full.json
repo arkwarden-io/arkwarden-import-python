@@ -1,0 +1,54 @@
+{
+  "schema": "arkwarden-import/graph/v1",
+  "run_id": "3937f14e-15d9-5a3f-b73f-ee6f303235a9",
+  "generated_at": "2026-12-01T10:05:00Z",
+  "tool": {
+    "name": "arkwarden-import",
+    "version": "v0.1.0"
+  },
+  "cloud": "aws",
+  "nodes": [
+    {
+      "kind": "module",
+      "account": "1",
+      "region": "eu-west-2",
+      "root": "aws/1/eu-west-2",
+      "module_address": "module.web",
+      "source": "terraform-aws-modules/ec2-instance/aws",
+      "version": "6.0.0"
+    },
+    {
+      "kind": "resource",
+      "type": "aws_s3_bucket",
+      "id": "logs",
+      "account": "1",
+      "region": "eu-west-2",
+      "address": "aws_s3_bucket.logs",
+      "root": "aws/1/eu-west-2"
+    },
+    {
+      "kind": "resource",
+      "type": "aws_instance",
+      "id": "i-1",
+      "account": "1",
+      "region": "eu-west-2",
+      "address": "module.web.aws_instance.this",
+      "root": "aws/1/eu-west-2",
+      "parent": 0
+    },
+    {
+      "kind": "resource",
+      "type": "aws_iam_role",
+      "id": "app",
+      "account": "unknown",
+      "address": "aws_iam_role.app",
+      "root": "aws/1/global"
+    }
+  ],
+  "edges": [],
+  "redaction": {
+    "ids_hashed": false,
+    "hash_alg": "hmac-sha256",
+    "addresses": "plain"
+  }
+}

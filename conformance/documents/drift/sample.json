@@ -1,0 +1,137 @@
+{
+  "schema": "arkwarden-import/drift/v1",
+  "schema_version": 1,
+  "drift_found": true,
+  "totals": {
+    "roots": 2,
+    "failed": 1,
+    "changes": 8,
+    "written": 1,
+    "kept": 2,
+    "rejected_by_plan": 1,
+    "rejected_by_check": 0,
+    "manual": 1,
+    "secret": 1,
+    "not_assessable": 1,
+    "absorbed": 1
+  },
+  "roots": [
+    {
+      "path": "aws/123/eu-west-1",
+      "resources": 0,
+      "error": "terraform init: exit status 1\nError: access denied"
+    },
+    {
+      "path": "aws/123/eu-west-2",
+      "backend": "s3",
+      "resources": 3,
+      "not_applied": [
+        "aws_s3_bucket.fresh"
+      ],
+      "placeholders": [
+        "db_password"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "root": "aws/123/eu-west-2",
+      "address": "aws_db_instance.db",
+      "type": "aws_db_instance",
+      "attribute": "password",
+      "before": "(sensitive value)",
+      "after": "(sensitive value)",
+      "kind": "changed",
+      "decision": "keep",
+      "outcome": "not_assessable",
+      "reason": "a sensitive value whose variable has no value here"
+    },
+    {
+      "root": "aws/123/eu-west-2",
+      "address": "aws_instance.web",
+      "type": "aws_instance",
+      "attribute": "subnet_id",
+      "before": "subnet-a",
+      "after": "subnet-b",
+      "kind": "changed",
+      "source": {
+        "file": "main.tf",
+        "line": 9
+      },
+      "decision": "accept",
+      "outcome": "written",
+      "forces_replacement": true
+    },
+    {
+      "root": "aws/123/eu-west-2",
+      "address": "aws_instance.web",
+      "type": "aws_instance",
+      "attribute": "user_data",
+      "before": "a",
+      "after": "b",
+      "kind": "changed",
+      "decision": "accept",
+      "outcome": "manual",
+      "reason": "base64encode() computes it: edit it by hand"
+    },
+    {
+      "root": "aws/123/eu-west-2",
+      "address": "aws_s3_bucket.logs",
+      "type": "aws_s3_bucket",
+      "attribute": "tags.Env",
+      "before": "prod",
+      "after": "dev",
+      "kind": "changed",
+      "source": {
+        "file": "main.tf",
+        "line": 3
+      },
+      "decision": "keep",
+      "outcome": "kept"
+    },
+    {
+      "root": "aws/123/eu-west-2",
+      "address": "aws_security_group.web",
+      "type": "aws_security_group",
+      "attribute": "description",
+      "before": "a",
+      "after": "b",
+      "kind": "changed",
+      "decision": "keep",
+      "outcome": "absorbed"
+    },
+    {
+      "root": "aws/123/eu-west-2",
+      "address": "aws_sqs_queue.gone",
+      "type": "aws_sqs_queue",
+      "kind": "deleted",
+      "decision": "keep",
+      "outcome": "kept",
+      "reason": "the next apply creates the resource again"
+    },
+    {
+      "root": "aws/123/eu-west-2",
+      "address": "aws_sqs_queue.jobs",
+      "type": "aws_sqs_queue",
+      "attribute": "delay_seconds",
+      "before": 0,
+      "after": 30,
+      "kind": "changed",
+      "decision": "accept",
+      "outcome": "rejected_by_plan",
+      "reason": "the plan of the edited code still changes delay_seconds"
+    },
+    {
+      "root": "aws/123/eu-west-2",
+      "address": "aws_ssm_parameter.token",
+      "type": "aws_ssm_parameter",
+      "attribute": "value",
+      "before": "(sensitive value)",
+      "after": "(sensitive value)",
+      "kind": "changed",
+      "decision": "accept",
+      "outcome": "secret",
+      "reason": "a secret, which is never written into the code"
+    }
+  ]
+}

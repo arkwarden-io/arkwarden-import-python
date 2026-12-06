@@ -1,0 +1,33 @@
+# arkwarden-import selection file: which listed resources to import.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/arkwarden-io/arkwarden-import/main/schemas/selection-v1.schema.json
+#
+# arkwarden-import discover wrote one entry per resource it found. Set include
+# to false to leave a resource out, or true to bring in one the default
+# rules excluded (the reason says why they did). Then run:
+#
+#   arkwarden-import <provider> --selection <this file> ...
+#
+# Resources without an entry, such as new ones, follow the rules (the last
+# matching one decides) and then the defaults. Rules match type, id, name
+# and tags with * as a wildcard, for example:
+#
+#   rules:
+#     - exclude: { type: aws_cloudwatch_log_group, id: "/aws/lambda/*" }
+#     - exclude: { tags: { env: dev } }
+#
+# A rule doesn't include what another Terraform state or tool manages, such
+# as what a CloudFormation stack does: only its entry, or --include-owned,
+# includes it.
+#
+# Running discover again updates this file: entries keep their decisions and
+# notes, but those discover made follow what manages each resource now (an
+# entry with a note, or one you included or excluded, stays as you left it),
+# resources no longer found where it listed are dropped (entries of
+# accounts, regions and services it didn't list stay), and new ones are
+# added with new: true, decided by the rules and defaults. Review them, then
+# remove the mark.
+#
+version: 1
+defaults:
+  include: false
+resources: []

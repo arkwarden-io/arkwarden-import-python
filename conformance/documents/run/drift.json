@@ -1,0 +1,14 @@
+{
+  "schema": "arkwarden-import/run/v1",
+  "run_id": "1c5bc86e-e3f7-5d4f-9fe2-4d75a19bed03",
+  "command": "drift",
+  "outcome": "failed",
+  "started_at": "2026-12-01T10:00:00Z",
+  "finished_at": "2026-12-01T10:05:00Z",
+  "failure_codes": [
+    "roots_not_checked"
+  ],
+  "attribution": {
+    "entry_point": "cli"
+  }
+}

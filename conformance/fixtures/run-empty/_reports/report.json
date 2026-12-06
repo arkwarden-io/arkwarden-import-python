@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "tool": {
+    "name": "",
+    "version": ""
+  },
+  "engine": {
+    "name": "",
+    "version": ""
+  },
+  "provider": {
+    "source": "",
+    "constraint": ""
+  },
+  "types": [],
+  "directories": [],
+  "totals": {
+    "discovered": 0,
+    "imported": 0,
+    "left_out": 0,
+    "skipped": 0,
+    "excluded": 0,
+    "failed": 0
+  },
+  "exit_code": 2
+}

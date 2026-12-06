@@ -1,0 +1,366 @@
+{
+  "schema": "arkwarden-import/ocsf-findings/v1",
+  "run_id": "3937f14e-15d9-5a3f-b73f-ee6f303235a9",
+  "ocsf_version": "1.9.0",
+  "redaction": {
+    "ids_hashed": false,
+    "hash_alg": "hmac-sha256",
+    "addresses_dropped": false
+  },
+  "events": [
+    {
+      "activity_id": 1,
+      "activity_name": "Create",
+      "category_name": "Findings",
+      "category_uid": 2,
+      "class_name": "Detection Finding",
+      "class_uid": 2004,
+      "is_alert": true,
+      "message": "G3 plan failed: plan_failed",
+      "severity": "Medium",
+      "severity_id": 3,
+      "status": "New",
+      "status_id": 1,
+      "time": 1796119500000,
+      "type_uid": 200401,
+      "finding_info": {
+        "uid": "3937f14e-15d9-5a3f-b73f-ee6f303235a9:G3:1",
+        "title": "G3 plan",
+        "types": [
+          "plan_failed"
+        ]
+      },
+      "metadata": {
+        "version": "1.9.0",
+        "correlation_uid": "3937f14e-15d9-5a3f-b73f-ee6f303235a9",
+        "product": {
+          "name": "arkwarden-import",
+          "version": "v0.1.0"
+        },
+        "profiles": [
+          "cloud",
+          "iac/iac_source"
+        ],
+        "extensions": [
+          {
+            "name": "iac",
+            "uid": "999",
+            "version": "1.0.0"
+          }
+        ]
+      },
+      "cloud": {
+        "provider": "AWS",
+        "account": {
+          "uid": "1"
+        },
+        "region": "eu-west-2"
+      },
+      "resources": [
+        {
+          "type": "iac_root",
+          "uid": "aws/1/eu-west-2",
+          "iac": {
+            "tool": "terraform",
+            "path": "aws/1/eu-west-2",
+            "outcome_id": 1,
+            "outcome": "Written"
+          }
+        }
+      ]
+    },
+    {
+      "activity_id": 1,
+      "activity_name": "Create",
+      "category_name": "Findings",
+      "category_uid": 2,
+      "class_name": "Detection Finding",
+      "class_uid": 2004,
+      "is_alert": false,
+      "message": "G5 scanners warned: tool_missing",
+      "severity": "Low",
+      "severity_id": 2,
+      "status": "New",
+      "status_id": 1,
+      "time": 1796119500000,
+      "type_uid": 200401,
+      "finding_info": {
+        "uid": "3937f14e-15d9-5a3f-b73f-ee6f303235a9:G5:1",
+        "title": "G5 scanners",
+        "types": [
+          "tool_missing"
+        ]
+      },
+      "metadata": {
+        "version": "1.9.0",
+        "correlation_uid": "3937f14e-15d9-5a3f-b73f-ee6f303235a9",
+        "product": {
+          "name": "arkwarden-import",
+          "version": "v0.1.0"
+        },
+        "profiles": [
+          "cloud",
+          "iac/iac_source"
+        ],
+        "extensions": [
+          {
+            "name": "iac",
+            "uid": "999",
+            "version": "1.0.0"
+          }
+        ]
+      },
+      "cloud": {
+        "provider": "AWS",
+        "account": {
+          "uid": "1"
+        },
+        "region": "eu-west-2"
+      },
+      "resources": [
+        {
+          "type": "iac_root",
+          "uid": "aws/1/eu-west-2",
+          "iac": {
+            "tool": "terraform",
+            "path": "aws/1/eu-west-2",
+            "outcome_id": 1,
+            "outcome": "Written"
+          }
+        }
+      ]
+    },
+    {
+      "activity_id": 1,
+      "activity_name": "Create",
+      "category_name": "Findings",
+      "category_uid": 2,
+      "class_name": "Detection Finding",
+      "class_uid": 2004,
+      "is_alert": false,
+      "message": "G6 secrets warned: not_run",
+      "severity": "Low",
+      "severity_id": 2,
+      "status": "New",
+      "status_id": 1,
+      "time": 1796119500000,
+      "type_uid": 200401,
+      "finding_info": {
+        "uid": "3937f14e-15d9-5a3f-b73f-ee6f303235a9:G6:1",
+        "title": "G6 secrets",
+        "types": [
+          "not_run"
+        ]
+      },
+      "metadata": {
+        "version": "1.9.0",
+        "correlation_uid": "3937f14e-15d9-5a3f-b73f-ee6f303235a9",
+        "product": {
+          "name": "arkwarden-import",
+          "version": "v0.1.0"
+        },
+        "profiles": [
+          "cloud",
+          "iac/iac_source"
+        ],
+        "extensions": [
+          {
+            "name": "iac",
+            "uid": "999",
+            "version": "1.0.0"
+          }
+        ]
+      },
+      "cloud": {
+        "provider": "AWS",
+        "account": {
+          "uid": "1"
+        },
+        "region": "eu-west-2"
+      },
+      "resources": [
+        {
+          "type": "iac_root",
+          "uid": "aws/1/eu-west-2",
+          "iac": {
+            "tool": "terraform",
+            "path": "aws/1/eu-west-2",
+            "outcome_id": 1,
+            "outcome": "Written"
+          }
+        }
+      ]
+    },
+    {
+      "activity_id": 1,
+      "activity_name": "Create",
+      "category_name": "Findings",
+      "category_uid": 2,
+      "class_name": "Detection Finding",
+      "class_uid": 2004,
+      "is_alert": true,
+      "message": "G3 plan failed: plan_failed",
+      "severity": "Medium",
+      "severity_id": 3,
+      "status": "New",
+      "status_id": 1,
+      "time": 1796119500000,
+      "type_uid": 200401,
+      "finding_info": {
+        "uid": "3937f14e-15d9-5a3f-b73f-ee6f303235a9:G3:4",
+        "title": "G3 plan",
+        "types": [
+          "plan_failed"
+        ]
+      },
+      "metadata": {
+        "version": "1.9.0",
+        "correlation_uid": "3937f14e-15d9-5a3f-b73f-ee6f303235a9",
+        "product": {
+          "name": "arkwarden-import",
+          "version": "v0.1.0"
+        },
+        "profiles": [
+          "cloud",
+          "iac/iac_source"
+        ],
+        "extensions": [
+          {
+            "name": "iac",
+            "uid": "999",
+            "version": "1.0.0"
+          }
+        ]
+      },
+      "cloud": {
+        "provider": "AWS"
+      },
+      "resources": [
+        {
+          "type": "iac_root",
+          "uid": "aws/1/merged",
+          "iac": {
+            "tool": "terraform",
+            "path": "aws/1/merged",
+            "outcome_id": 1,
+            "outcome": "Written"
+          }
+        }
+      ]
+    },
+    {
+      "activity_id": 1,
+      "activity_name": "Create",
+      "category_name": "Findings",
+      "category_uid": 2,
+      "class_name": "Detection Finding",
+      "class_uid": 2004,
+      "is_alert": false,
+      "message": "G5 scanners warned: tool_missing",
+      "severity": "Low",
+      "severity_id": 2,
+      "status": "New",
+      "status_id": 1,
+      "time": 1796119500000,
+      "type_uid": 200401,
+      "finding_info": {
+        "uid": "3937f14e-15d9-5a3f-b73f-ee6f303235a9:G5:4",
+        "title": "G5 scanners",
+        "types": [
+          "tool_missing"
+        ]
+      },
+      "metadata": {
+        "version": "1.9.0",
+        "correlation_uid": "3937f14e-15d9-5a3f-b73f-ee6f303235a9",
+        "product": {
+          "name": "arkwarden-import",
+          "version": "v0.1.0"
+        },
+        "profiles": [
+          "cloud",
+          "iac/iac_source"
+        ],
+        "extensions": [
+          {
+            "name": "iac",
+            "uid": "999",
+            "version": "1.0.0"
+          }
+        ]
+      },
+      "cloud": {
+        "provider": "AWS"
+      },
+      "resources": [
+        {
+          "type": "iac_root",
+          "uid": "aws/1/merged",
+          "iac": {
+            "tool": "terraform",
+            "path": "aws/1/merged",
+            "outcome_id": 1,
+            "outcome": "Written"
+          }
+        }
+      ]
+    },
+    {
+      "activity_id": 1,
+      "activity_name": "Create",
+      "category_name": "Findings",
+      "category_uid": 2,
+      "class_name": "Detection Finding",
+      "class_uid": 2004,
+      "is_alert": false,
+      "message": "G6 secrets warned: not_run",
+      "severity": "Low",
+      "severity_id": 2,
+      "status": "New",
+      "status_id": 1,
+      "time": 1796119500000,
+      "type_uid": 200401,
+      "finding_info": {
+        "uid": "3937f14e-15d9-5a3f-b73f-ee6f303235a9:G6:4",
+        "title": "G6 secrets",
+        "types": [
+          "not_run"
+        ]
+      },
+      "metadata": {
+        "version": "1.9.0",
+        "correlation_uid": "3937f14e-15d9-5a3f-b73f-ee6f303235a9",
+        "product": {
+          "name": "arkwarden-import",
+          "version": "v0.1.0"
+        },
+        "profiles": [
+          "cloud",
+          "iac/iac_source"
+        ],
+        "extensions": [
+          {
+            "name": "iac",
+            "uid": "999",
+            "version": "1.0.0"
+          }
+        ]
+      },
+      "cloud": {
+        "provider": "AWS"
+      },
+      "resources": [
+        {
+          "type": "iac_root",
+          "uid": "aws/1/merged",
+          "iac": {
+            "tool": "terraform",
+            "path": "aws/1/merged",
+            "outcome_id": 1,
+            "outcome": "Written"
+          }
+        }
+      ]
+    }
+  ]
+}

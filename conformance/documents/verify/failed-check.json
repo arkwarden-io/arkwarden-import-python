@@ -1,0 +1,18 @@
+[
+  {
+    "path": "aws/1/global",
+    "checks": [
+      {
+        "name": "G1 format",
+        "passed": true
+      },
+      {
+        "name": "G3 plan",
+        "passed": false,
+        "details": [
+          "aws_iam_role.a: update"
+        ]
+      }
+    ]
+  }
+]

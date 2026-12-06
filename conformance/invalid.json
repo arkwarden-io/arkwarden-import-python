@@ -1,0 +1,70 @@
+{
+  "cases": [
+    {
+      "file": "invalid/report-missing-key.json",
+      "kind": "report",
+      "lenient_ok": false,
+      "why": "a required key is missing"
+    },
+    {
+      "file": "invalid/report-unknown-key.json",
+      "kind": "report",
+      "lenient_ok": true,
+      "why": "the schema is closed, a reader ignores a key it does not know"
+    },
+    {
+      "file": "invalid/report-unknown-exit-code.json",
+      "kind": "report",
+      "lenient_ok": true,
+      "why": "an enum has gained a value"
+    },
+    {
+      "file": "invalid/report-null-list.json",
+      "kind": "report",
+      "lenient_ok": false,
+      "why": "a list is [] when empty, never null"
+    },
+    {
+      "file": "invalid/report-other-version.json",
+      "kind": "report",
+      "lenient_ok": false,
+      "why": "another version of the document"
+    },
+    {
+      "file": "invalid/gate-other-schema.json",
+      "kind": "gate",
+      "lenient_ok": false,
+      "why": "the schema name is another version"
+    },
+    {
+      "file": "invalid/gate-unknown-reason.json",
+      "kind": "gate",
+      "lenient_ok": true,
+      "why": "an enum has gained a value"
+    },
+    {
+      "file": "invalid/gate-wrong-type.json",
+      "kind": "gate",
+      "lenient_ok": false,
+      "why": "a boolean is a string"
+    },
+    {
+      "file": "invalid/selection-other-version.yaml",
+      "kind": "selection",
+      "lenient_ok": false,
+      "why": "another version of the file"
+    },
+    {
+      "file": "invalid/selection-unknown-key.yaml",
+      "kind": "selection",
+      "lenient_ok": true,
+      "why": "a key a newer release added"
+    },
+    {
+      "file": "invalid/verify-unknown-check.json",
+      "kind": "verify",
+      "lenient_ok": true,
+      "why": "an enum has gained a value"
+    }
+  ]
+}

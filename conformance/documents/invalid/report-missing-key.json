@@ -1,0 +1,538 @@
+{
+  "schema_version": 1,
+  "engine": {
+    "name": "terraform",
+    "version": "1.17.0"
+  },
+  "provider": {
+    "source": "registry.terraform.io/hashicorp/aws",
+    "constraint": "~> 6.67",
+    "version": "6.67.0",
+    "held_back": "terraform-aws-modules/vpc 6.0.0"
+  },
+  "modules": [
+    {
+      "source": "terraform-aws-modules/vpc/aws",
+      "version": "6.0.0",
+      "latest": "6.1.0"
+    }
+  ],
+  "unused_modules": [
+    {
+      "source": "terraform-aws-modules/sqs/aws",
+      "version": "4.0.0",
+      "accepts": "< 6.0"
+    }
+  ],
+  "types": [
+    {
+      "type": "aws_iam_role",
+      "discovered": 1,
+      "imported": 1,
+      "left_out": 0,
+      "skipped": 0,
+      "excluded": 0,
+      "failed": 0
+    },
+    {
+      "type": "aws_instance",
+      "discovered": 0,
+      "imported": 1,
+      "left_out": 0,
+      "skipped": 0,
+      "excluded": 0,
+      "failed": 0
+    },
+    {
+      "type": "aws_lb",
+      "discovered": 0,
+      "imported": 0,
+      "left_out": 1,
+      "skipped": 0,
+      "excluded": 0,
+      "failed": 1
+    },
+    {
+      "type": "aws_main_route_table_association",
+      "discovered": 0,
+      "imported": 0,
+      "left_out": 0,
+      "skipped": 1,
+      "excluded": 0,
+      "failed": 0
+    },
+    {
+      "type": "aws_s3_bucket",
+      "discovered": 3,
+      "imported": 1,
+      "left_out": 0,
+      "skipped": 0,
+      "excluded": 1,
+      "failed": 0,
+      "cloud": 1
+    },
+    {
+      "type": "aws_vpc",
+      "discovered": 0,
+      "imported": 0,
+      "left_out": 0,
+      "skipped": 0,
+      "excluded": 1,
+      "failed": 0,
+      "cloud": 1
+    },
+    {
+      "type": "aws_x",
+      "discovered": 1,
+      "imported": 0,
+      "left_out": 0,
+      "skipped": 0,
+      "excluded": 0,
+      "failed": 0,
+      "managed": 1,
+      "other_tool": 1,
+      "cloud": 1
+    }
+  ],
+  "directories": [
+    {
+      "path": "aws/1/eu-west-2",
+      "scope": "aws/1/eu-west-2",
+      "imported": [
+        {
+          "address": "aws_s3_bucket.logs",
+          "id": "logs",
+          "cloud_id": "arn:aws:s3:::logs",
+          "owner": "web"
+        },
+        {
+          "address": "module.web.aws_instance.this",
+          "id": "i-1"
+        }
+      ],
+      "left_out": [
+        {
+          "address": "aws_lb.web",
+          "id": "arn:lb",
+          "errors": [
+            "Invalid combination of arguments"
+          ],
+          "owner": "web"
+        }
+      ],
+      "secrets": [
+        {
+          "variable": "aws_ssm_parameter_token_value",
+          "address": "aws_ssm_parameter.token",
+          "attribute": "value"
+        }
+      ],
+      "warnings": [
+        "a tag is named after an access key ID"
+      ],
+      "modules": [
+        {
+          "name": "web",
+          "source": "terraform-aws-modules/ec2-instance/aws",
+          "version": "6.0.0",
+          "resources": [
+            "aws_instance.web"
+          ]
+        },
+        {
+          "source": "terraform-aws-modules/vpc/aws",
+          "resources": [
+            "aws_vpc.a",
+            "aws_vpc.b"
+          ],
+          "declined": "the module would change the plan"
+        }
+      ],
+      "checks": [
+        {
+          "name": "G1 format",
+          "passed": true
+        },
+        {
+          "name": "G5 scanners",
+          "passed": true,
+          "skipped": true,
+          "details": [
+            "trivy isn't installed"
+          ],
+          "reason": "tool_missing"
+        },
+        {
+          "name": "G6 secrets",
+          "passed": true,
+          "skipped": true,
+          "details": [
+            "didn't run"
+          ],
+          "reason": "not_run"
+        },
+        {
+          "name": "G3 plan",
+          "passed": false,
+          "details": [
+            "1 to add"
+          ]
+        }
+      ],
+      "plans": [
+        {
+          "step": "generate",
+          "plans": 2,
+          "shows": 1
+        },
+        {
+          "step": "gate",
+          "plans": 1,
+          "shows": 1
+        }
+      ]
+    },
+    {
+      "path": "aws/1/global",
+      "imported": [
+        {
+          "address": "aws_iam_role.app",
+          "id": "app"
+        }
+      ],
+      "merged_into": "aws/1/merged"
+    },
+    {
+      "path": "aws/1/us-east-1",
+      "imported": [],
+      "error": "terraform init: no network"
+    }
+  ],
+  "skipped": [
+    {
+      "type": "aws_main_route_table_association",
+      "count": 1,
+      "reason": "Terraform can't import this resource type"
+    }
+  ],
+  "excluded": [
+    {
+      "type": "aws_s3_bucket",
+      "id": "old",
+      "reason": "in the selection file"
+    },
+    {
+      "type": "aws_vpc",
+      "id": "vpc-default",
+      "reason": "default VPC",
+      "scope": "aws/1/eu-west-2",
+      "owner": "cloud",
+      "owned_by": "web"
+    }
+  ],
+  "failures": [
+    "s3 in aws/1/eu-west-2: access denied"
+  ],
+  "warnings": [
+    "environment prod couldn't apply"
+  ],
+  "totals": {
+    "discovered": 4,
+    "imported": 3,
+    "left_out": 1,
+    "skipped": 1,
+    "excluded": 2,
+    "failed": 1,
+    "managed": 1,
+    "other_tool": 1,
+    "cloud": 1
+  },
+  "not_in_cloud": [
+    {
+      "path": "aws/1/eu-west-2",
+      "address": "aws_sqs_queue.gone",
+      "id": "https://sqs/1/gone",
+      "scope": "aws/1/eu-west-2",
+      "environment": "dev",
+      "removed": true
+    }
+  ],
+  "moved": [
+    {
+      "type": "aws_s3_bucket",
+      "id": "logs",
+      "from_root": "aws/1/eu-west-2",
+      "from": "aws_s3_bucket.logs",
+      "to_root": "aws/1/global",
+      "to": "aws_s3_bucket.logs"
+    }
+  ],
+  "departed": [
+    {
+      "type": "aws_s3_bucket",
+      "id": "logs",
+      "from_root": "aws/1/eu-west-2",
+      "from": "aws_s3_bucket.logs",
+      "to_root": "aws/1/global",
+      "to": "aws_s3_bucket.logs"
+    }
+  ],
+  "incomplete_handovers": [
+    {
+      "type": "aws_s3_bucket",
+      "id": "x",
+      "from_root": "aws/1/a",
+      "from": "aws_s3_bucket.x",
+      "to_root": "aws/1/b",
+      "to": "aws_s3_bucket.x",
+      "failed_root": "aws/1/b",
+      "warning": "apply neither"
+    }
+  ],
+  "kept_roots": [
+    {
+      "path": "aws/1/eu-west-2",
+      "environments": [
+        "dev",
+        "prod"
+      ],
+      "scope": "aws/1/eu-west-2"
+    }
+  ],
+  "split_roots": [
+    {
+      "path": "aws/1/eu-west-2",
+      "resources": 3,
+      "threshold": 2,
+      "roots": [
+        "aws/1/eu-west-2/s3",
+        "aws/1/eu-west-2/sqs"
+      ],
+      "scope": "aws/1/eu-west-2"
+    }
+  ],
+  "merges": [
+    {
+      "path": "aws/1/merged",
+      "environments": [
+        "dev",
+        "prod"
+      ],
+      "roots": [
+        {
+          "env": "dev",
+          "path": "aws/1/dev"
+        },
+        {
+          "env": "prod",
+          "path": "aws/1/prod"
+        }
+      ],
+      "merged": true,
+      "reason": "plans the same",
+      "shared": 3,
+      "residue": [
+        {
+          "env": "dev",
+          "address": "aws_s3_bucket.a",
+          "merged_address": "aws_s3_bucket.a_dev",
+          "reason": "only dev has it"
+        }
+      ],
+      "variables": [
+        "name"
+      ],
+      "checks": [
+        {
+          "name": "G1 format",
+          "passed": true
+        },
+        {
+          "name": "G5 scanners",
+          "passed": true,
+          "skipped": true,
+          "details": [
+            "trivy isn't installed"
+          ],
+          "reason": "tool_missing"
+        },
+        {
+          "name": "G6 secrets",
+          "passed": true,
+          "skipped": true,
+          "details": [
+            "didn't run"
+          ],
+          "reason": "not_run"
+        },
+        {
+          "name": "G3 plan",
+          "passed": false,
+          "details": [
+            "1 to add"
+          ]
+        }
+      ],
+      "findings": [
+        {
+          "root": "aws/1/eu-west-2",
+          "environment": "dev",
+          "address": "aws_s3_bucket.logs",
+          "type": "aws_s3_bucket",
+          "id": "logs",
+          "scope": "aws/1/eu-west-2",
+          "service": "s3",
+          "scanner": "trivy",
+          "rule": "AVD-AWS-0086",
+          "severity": "HIGH",
+          "location": "main.tf:3",
+          "message": "no public access block"
+        }
+      ],
+      "unchanged": true,
+      "unplanned": [
+        "prod"
+      ],
+      "apart": [
+        {
+          "env": "test",
+          "path": "aws/1/test"
+        }
+      ],
+      "apart_reason": "merging it in failed"
+    }
+  ],
+  "scopes": [
+    {
+      "scope": "aws/1/eu-west-2",
+      "discovered": 1,
+      "imported": 0,
+      "left_out": 0,
+      "skipped": 0,
+      "excluded": 0,
+      "failed": 0,
+      "managed": 1,
+      "other_tool": 1,
+      "cloud": 1
+    }
+  ],
+  "listings": [
+    {
+      "scope": "aws/1/eu-west-2",
+      "complete": false,
+      "filters": [
+        "tag",
+        "services"
+      ],
+      "complete_types": [
+        "aws_s3_bucket"
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "key": "Project",
+      "value": "app",
+      "discovered": 2,
+      "imported": 1,
+      "left_out": 0,
+      "skipped": 0,
+      "excluded": 0,
+      "failed": 0,
+      "managed": 1,
+      "other_tool": 1,
+      "cloud": 1
+    }
+  ],
+  "owners": [
+    {
+      "owner": "web",
+      "discovered": 2,
+      "imported": 1,
+      "left_out": 0,
+      "skipped": 0,
+      "excluded": 0,
+      "failed": 0,
+      "managed": 1,
+      "other_tool": 1,
+      "cloud": 1
+    }
+  ],
+  "cloudformation_stacks": [
+    {
+      "name": "app",
+      "id": "arn:aws:cloudformation:eu-west-2:1:stack/app/1",
+      "region": "eu-west-2",
+      "status": "CREATE_COMPLETE",
+      "parent": "root",
+      "root": "aws/1/eu-west-2",
+      "nested_as": "Child",
+      "template_url": "https://s3/template",
+      "deleted": true,
+      "unreadable": "access denied",
+      "warnings": [
+        "a parameter is a secret"
+      ],
+      "template": "{}",
+      "retain_template": "{}",
+      "retain_template_bytes": 2,
+      "resources": [
+        {
+          "logical_id": "Bucket",
+          "type": "AWS::S3::Bucket",
+          "physical_id": "logs",
+          "status": "CREATE_COMPLETE",
+          "not_importable": "no type",
+          "must_remove": true,
+          "acknowledged": true,
+          "retain": [
+            "DeletionPolicy"
+          ],
+          "matches": [
+            {
+              "scope": "aws/1/eu-west-2",
+              "type": "aws_s3_bucket",
+              "id": "logs",
+              "path": "aws/1/eu-west-2",
+              "address": "aws_s3_bucket.logs"
+            }
+          ],
+          "outcome": "acknowledged",
+          "reason": "by --cfn-ignore, as no type"
+        },
+        {
+          "logical_id": "Child",
+          "type": "AWS::CloudFormation::Stack",
+          "status": "CREATE_COMPLETE",
+          "outcome": "nested_stack"
+        }
+      ],
+      "safe_to_delete": false,
+      "blockers": [
+        "Bucket must be removed"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "root": "aws/1/eu-west-2",
+      "environment": "dev",
+      "address": "aws_s3_bucket.logs",
+      "type": "aws_s3_bucket",
+      "id": "logs",
+      "scope": "aws/1/eu-west-2",
+      "service": "s3",
+      "scanner": "trivy",
+      "rule": "AVD-AWS-0086",
+      "severity": "HIGH",
+      "location": "main.tf:3",
+      "message": "no public access block"
+    },
+    {
+      "root": "aws/1/global",
+      "scanner": "tflint",
+      "rule": "error"
+    }
+  ],
+  "exit_code": 3
+}

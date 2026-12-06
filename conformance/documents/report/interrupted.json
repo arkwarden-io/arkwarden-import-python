@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "tool": {
+    "name": "arkwarden-import",
+    "version": "v0.1.0"
+  },
+  "engine": {
+    "name": "terraform",
+    "version": "1.16.5"
+  },
+  "provider": {
+    "source": "registry.terraform.io/hashicorp/aws",
+    "constraint": "~\u003e 6.67",
+    "version": "6.67.0"
+  },
+  "types": [
+    {
+      "type": "aws_lb",
+      "discovered": 0,
+      "imported": 0,
+      "left_out": 1,
+      "skipped": 0,
+      "excluded": 0,
+      "failed": 0
+    },
+    {
+      "type": "aws_main_route_table_association",
+      "discovered": 0,
+      "imported": 0,
+      "left_out": 0,
+      "skipped": 1,
+      "excluded": 0,
+      "failed": 0
+    },
+    {
+      "type": "aws_sqs_queue",
+      "discovered": 0,
+      "imported": 1,
+      "left_out": 0,
+      "skipped": 0,
+      "excluded": 0,
+      "failed": 0
+    },
+    {
+      "type": "aws_ssm_parameter",
+      "discovered": 0,
+      "imported": 1,
+      "left_out": 0,
+      "skipped": 0,
+      "excluded": 0,
+      "failed": 0
+    }
+  ],
+  "directories": [
+    {
+      "path": "aws",
+      "imported": [],
+      "error": "terraform init: no network"
+    },
+    {
+      "path": "aws/us-east-1",
+      "imported": [
+        {
+          "address": "aws_sqs_queue.jobs",
+          "id": "https://sqs/1/jobs"
+        },
+        {
+          "address": "aws_ssm_parameter.token",
+          "id": "/app/token"
+        }
+      ],
+      "left_out": [
+        {
+          "address": "aws_lb.web",
+          "id": "arn:lb",
+          "errors": [
+            "Invalid combination of arguments"
+          ]
+        }
+      ],
+      "secrets": [
+        {
+          "variable": "aws_ssm_parameter_token_value",
+          "address": "aws_ssm_parameter.token",
+          "attribute": "value"
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "type": "aws_main_route_table_association",
+      "count": 1,
+      "reason": "Terraform can't import this resource type"
+    }
+  ],
+  "totals": {
+    "discovered": 0,
+    "imported": 2,
+    "left_out": 1,
+    "skipped": 1,
+    "excluded": 0,
+    "failed": 0
+  },
+  "exit_code": 130
+}

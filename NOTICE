@@ -1,0 +1,17 @@
+ArkWarden Import for Python
+Copyright 2026 Gabriel Ignat
+
+The typed client, the types and the packaging scripts in this repository are
+licensed under the Apache License, Version 2.0: see LICENSE.
+
+The JSON Schemas and the command contract in upstream/ and the conformance
+cases in conformance/ are copied, unchanged, from ArkWarden Import
+(https://github.com/arkwarden-io/arkwarden-import), where they are Apache-2.0.
+upstream/UPSTREAM.json names the release or commit they came from.
+
+The binary packages the scripts build (arkwarden-import-aws, -azure, -google)
+carry the ArkWarden Import binary unchanged, so they are licensed
+AGPL-3.0-only, and carry its LICENSE, NOTICE and the MPL-2.0 and Apache-2.0
+texts from the release archive. They are built from the signed release, not
+from this repository's source files, and are not part of the Apache-2.0
+licence above.

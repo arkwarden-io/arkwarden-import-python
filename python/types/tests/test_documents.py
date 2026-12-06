@@ -1,0 +1,94 @@
+# Copyright 2026 Gabriel Ignat
+# SPDX-License-Identifier: Apache-2.0
+from __future__ import annotations
+
+import json
+
+import pytest
+from arkwarden_import_types import KINDS, DocumentError, VersionInfo, dump, dumps, parse, schema, validate
+from arkwarden_import_types.documents import _load
+
+from .conftest import CONFORMANCE, DOCUMENTS, ROOT, as_data, invalid_cases
+
+
+def test_every_document_parses_validates_and_round_trips(document):
+    kind, path = document
+    text = path.read_text(encoding="utf-8")
+    model = parse(kind, text)
+    validate(kind, text)
+    assert dump(model) == as_data(path)  # parse then dump equals the input
+    validate(kind, model)  # a model validates too
+
+
+def test_a_parsed_document_can_be_written_and_read_again(document):
+    kind, path = document
+    model = parse(kind, path.read_text(encoding="utf-8"))
+    again = parse(kind, dumps(kind, model))
+    assert dump(again) == as_data(path)
+
+
+def test_the_schemas_in_the_package_are_the_release_s():
+    for kind in KINDS:
+        stem = {"report": "report-v1"}.get(kind) or f"{kind}-v1"
+        released = json.loads((ROOT / "upstream" / "schemas" / f"{stem}.schema.json").read_text())
+        assert schema(kind) == released
+
+
+def test_every_schema_of_the_release_has_a_kind():
+    released = sorted(
+        p.name.removesuffix("-v1.schema.json") for p in (ROOT / "upstream" / "schemas").glob("*.schema.json")
+    )
+    assert released == sorted(KINDS)
+
+
+@pytest.mark.parametrize("case", invalid_cases(), ids=lambda c: c["file"])
+def test_invalid_documents(case):
+    text = (DOCUMENTS / case["file"]).read_text(encoding="utf-8")
+    with pytest.raises(DocumentError):
+        validate(case["kind"], text)  # strict rejects every one
+    if case["lenient_ok"]:
+        parse(case["kind"], text)  # reading is lenient
+    else:
+        with pytest.raises(DocumentError):
+            parse(case["kind"], text)
+
+
+def test_writing_checks_the_document_first():
+    model = parse("gate", (DOCUMENTS / "gate" / "full.json").read_text())
+    model.checks[0].reason_codes.append("a_new_reason")  # a value the schema doesn't list
+    with pytest.raises(DocumentError):
+        dumps("gate", model)
+
+
+def test_what_a_reader_does_not_know_is_kept_out_of_what_it_writes():
+    text = (DOCUMENTS / "invalid" / "report-unknown-key.json").read_text()
+    written = json.loads(dumps("report", parse("report", text)))
+    assert "added_by_a_newer_release" not in written
+
+
+def test_text_that_isnt_json_is_a_document_error():
+    with pytest.raises(DocumentError):
+        parse("report", "{not json")
+
+
+def test_an_unknown_kind_is_a_value_error():
+    with pytest.raises(ValueError, match="unknown kind"):
+        parse("nope", "{}")  # type: ignore[call-overload]
+
+
+def test_yaml_is_read_as_the_go_side_reads_it():
+    loaded = _load("selection", "version: 1\nresources:\n  - {type: aws_s3_bucket, id: yes, name: 2026-12-01}\n")
+    resource = loaded["resources"][0]
+    assert resource["id"] == "yes" and resource["name"] == "2026-12-01"
+    assert _load("selection", "version: 1\ndefaults: {include: true}\n")["defaults"]["include"] is True
+
+
+def test_version_info():
+    info = VersionInfo.model_validate_json((DOCUMENTS / "version" / "aws.json").read_text())
+    assert info.contract == 1 and info.cloud == ["aws"] and info.engine_support.terraform.minimum
+
+
+def test_the_conformance_documents_are_all_the_ones_there_are():
+    kinds = {p.name for p in DOCUMENTS.iterdir()}
+    assert kinds == set(KINDS) | {"invalid", "version"}
+    assert CONFORMANCE.is_dir()

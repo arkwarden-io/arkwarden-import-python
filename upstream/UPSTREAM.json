@@ -1,0 +1,19 @@
+{
+  "source": "checkout",
+  "commit": "3cdc8391bcb1a4e2677d900e346f0287406470d046a00f9ddae61b7abdc8c9ca",
+  "files": {
+    "contract.json": "1d0785eb5de04ee5ccba5edd1b1b75915075da1c2d9025ce4ee6b298c785e3c2",
+    "schemas/drift-decisions-v1.schema.json": "82d3fb696767718f9379359e44f719b9f4a9428995398224e300ae7901643582",
+    "schemas/drift-summary-v1.schema.json": "93f98bedf975d1280fdbd551699a71e6434ef60a3f78efde6a6431ddbbd4cf26",
+    "schemas/drift-v1.schema.json": "a3230cb45ad723ea3ea055cdebcb2bba0c2b4cf7ab0d6947062e0ea000329757",
+    "schemas/gate-v1.schema.json": "6a6785e783fd87750c6d2390fdb6b493871055fdf0762d5df8b52e7444ec41eb",
+    "schemas/graph-v1.schema.json": "74da167ef2705c8a3b889c84f8df0a2b0b7e29323151527f780a85d885d864f5",
+    "schemas/inventory-v1.schema.json": "bdc0e481e5e3aa78671f35b20818b427cb53666a0fda4262407facbc26d42a20",
+    "schemas/ocsf-findings-v1.schema.json": "f43b5b94c68ed9c79a74e1596b5a400ce846815947de82da5ad3b90dd83316cd",
+    "schemas/ocsf-inventory-v1.schema.json": "f203da5c5504bf6c5ee124cdaf7dc1a11ecc40f10b5f3bb585fbc00c115b8aee",
+    "schemas/report-v1.schema.json": "3366dd7d6b1406be711fae0bb20a86815edce06c16b3d94b49af8376a53d1bfe",
+    "schemas/run-v1.schema.json": "fb71cdb547339528f860b8b28d4037c2ce57dad619cbe8b211a2d67d9d7c7cd5",
+    "schemas/selection-v1.schema.json": "746979418c596228bb9cdd8492d7734c33ced34d4c39a0091a12ae5bfee1f558",
+    "schemas/verify-v1.schema.json": "bf8c204c9ddb90c27f1d40a820f5e21204c1e9d6833d67c2cc68bda517bb85ff"
+  }
+}

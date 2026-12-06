@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "arkwarden-import-types"
+version = "0.1.0"
+description = "Typed models and validators for the JSON documents ArkWarden Import writes"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Gabriel Ignat" }]
+keywords = ["arkwarden", "terraform", "opentofu", "json-schema", "pydantic"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
+dependencies = [
+  "pydantic>=2.7,<3",
+  "jsonschema>=4.21,<5",
+  "PyYAML>=6,<7",
+]
+
+[project.urls]
+Homepage = "https://github.com/arkwarden-io/arkwarden-import-python"
+Source = "https://github.com/arkwarden-io/arkwarden-import-python/tree/main/python/types"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/arkwarden_import_types"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.mypy]
+strict = true
+files = ["src"]
+plugins = ["pydantic.mypy"]

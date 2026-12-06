@@ -1,0 +1,97 @@
+{
+  "schema": "arkwarden-import/drift-summary/v1",
+  "run_id": "1c5bc86e-e3f7-5d4f-9fe2-4d75a19bed03",
+  "generated_at": "2026-12-01T10:05:00Z",
+  "drift_found": true,
+  "totals": {
+    "roots": 2,
+    "roots_not_checked": 1,
+    "changes": 2,
+    "outcomes": {
+      "written": 0,
+      "kept": 1,
+      "rejected_by_plan": 0,
+      "rejected_by_check": 0,
+      "manual": 1,
+      "secret": 0,
+      "not_assessable": 0,
+      "absorbed": 0
+    }
+  },
+  "roots": [
+    {
+      "root": "aws/123/eu-west-2",
+      "checked": true,
+      "changes": 1,
+      "outcomes": {
+        "written": 0,
+        "kept": 1,
+        "rejected_by_plan": 0,
+        "rejected_by_check": 0,
+        "manual": 0,
+        "secret": 0,
+        "not_assessable": 0,
+        "absorbed": 0
+      },
+      "types": [
+        {
+          "type": "shared_tags",
+          "changes": 1,
+          "outcomes": {
+            "written": 0,
+            "kept": 1,
+            "rejected_by_plan": 0,
+            "rejected_by_check": 0,
+            "manual": 0,
+            "secret": 0,
+            "not_assessable": 0,
+            "absorbed": 0
+          }
+        }
+      ],
+      "addresses": [
+        "aws_s3_bucket.a",
+        "aws_s3_bucket.b"
+      ]
+    },
+    {
+      "root": "aws/123/eu-west-2",
+      "environment": "dev",
+      "checked": false,
+      "changes": 1,
+      "outcomes": {
+        "written": 0,
+        "kept": 0,
+        "rejected_by_plan": 0,
+        "rejected_by_check": 0,
+        "manual": 1,
+        "secret": 0,
+        "not_assessable": 0,
+        "absorbed": 0
+      },
+      "types": [
+        {
+          "type": "aws_instance",
+          "changes": 1,
+          "outcomes": {
+            "written": 0,
+            "kept": 0,
+            "rejected_by_plan": 0,
+            "rejected_by_check": 0,
+            "manual": 1,
+            "secret": 0,
+            "not_assessable": 0,
+            "absorbed": 0
+          }
+        }
+      ],
+      "addresses": [
+        "module.web.aws_instance.web"
+      ]
+    }
+  ],
+  "redaction": {
+    "addresses": "plain",
+    "hash_alg": "hmac-sha256"
+  }
+}

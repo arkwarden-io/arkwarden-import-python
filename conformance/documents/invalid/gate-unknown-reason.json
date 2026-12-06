@@ -1,0 +1,39 @@
+{
+  "schema": "arkwarden-import/gate/v1",
+  "run_id": "3937f14e-15d9-5a3f-b73f-ee6f303235a9",
+  "passed": false,
+  "checks": [
+    {
+      "id": "G1",
+      "passed": true,
+      "skipped": false,
+      "reason_codes": [
+        "a_new_reason"
+      ]
+    },
+    {
+      "id": "G3",
+      "passed": false,
+      "skipped": false,
+      "reason_codes": [
+        "plan_failed"
+      ]
+    },
+    {
+      "id": "G5",
+      "passed": true,
+      "skipped": true,
+      "reason_codes": [
+        "tool_missing"
+      ]
+    },
+    {
+      "id": "G6",
+      "passed": true,
+      "skipped": true,
+      "reason_codes": [
+        "not_run"
+      ]
+    }
+  ]
+}

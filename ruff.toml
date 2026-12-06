@@ -1,0 +1,13 @@
+# Copyright 2026 Gabriel Ignat
+# SPDX-License-Identifier: Apache-2.0
+line-length = 120
+target-version = "py311"
+extend-exclude = ["python/types/src/arkwarden_import_types/models", "python/client/src/arkwarden_import/options.py", "python/client/src/arkwarden_import/clients.py", ".venv"]
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "RUF"]
+ignore = ["S101", "S603", "S607", "E501"]
+
+[lint.per-file-ignores]
+"**/tests/**" = ["S", "B011"]
+"scripts/**" = ["S"]

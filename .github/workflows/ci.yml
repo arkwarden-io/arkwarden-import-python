@@ -1,0 +1,139 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The schemas, the command contract and the conformance cases are copies of the ones in
+  # arkwarden-io/arkwarden-import, which is where a change to them lands first. They must be the
+  # same, byte for byte (see README.md).
+  vendored:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: python scripts/check-vendored
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  # What is generated is committed; a change to a schema or to the contract, or to a generator,
+  # must show up in the diff. The versions in every package must agree.
+  generated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-gen.txt
+      - run: python scripts/generate.py --check
+      - run: python scripts/set_version.py --check
+
+  python:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -r requirements-dev.txt -e python/types -e python/client
+      - run: ruff check .
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+      - run: python -m mypy
+        working-directory: python/types
+      - run: python -m mypy
+        working-directory: python/client
+      - run: python -m pytest
+        working-directory: python/types
+      - run: python -m pytest
+        working-directory: python/client
+
+  # The packaging scripts, on a test release whose binary is a stand-in script, so they run on the
+  # systems a shell script runs on. The real binaries are checked by the release workflow.
+  packaging:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt -e python/types -e python/client
+      - run: python -m pytest tests
+
+  # The same cases through the binary and the Python client. The binary is built from the
+  # ArkWarden Import source the schemas came from (upstream/UPSTREAM.json).
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Find the ArkWarden Import revision the schemas are from
+        id: upstream
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          u = json.load(open("upstream/UPSTREAM.json"))
+          print("ref=" + (u.get("commit") or u["tag"]))
+          PY
+      - name: Get its source
+        run: |
+          git clone --quiet https://github.com/arkwarden-io/arkwarden-import.git import-src
+          git -C import-src checkout --quiet "${{ steps.upstream.outputs.ref }}"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: import-src/go.mod
+          cache-dependency-path: import-src/go.sum
+      - name: Build the binary (AWS build)
+        working-directory: import-src
+        run: go build -trimpath -tags minimal,aws -o "$GITHUB_WORKSPACE/arkwarden-import" .
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt -e python/types -e python/client
+      - name: Run the cases
+        env:
+          ARKWARDEN_IMPORT_BINARY: ${{ github.workspace }}/arkwarden-import
+        run: (cd python/client && python -m pytest tests/test_conformance.py)

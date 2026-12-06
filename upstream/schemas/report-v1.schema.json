@@ -1,0 +1,462 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkwarden-io.github.io/arkwarden-import/schemas/report-v1.schema.json",
+  "title": "arkwarden-import import report, version 1",
+  "description": "What arkwarden-import import writes into _reports/report.json, and prints with --format json and arkwarden-import report --format json: the versions used, what the listers found by type and directory, what became of each resource (imported, left out, excluded, skipped or lost to a failure), the checks of the verification gate and the import's exit code. Arrays the writer doesn't leave out when empty are empty arrays in a report that has nothing for them, never null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "tool", "engine", "provider", "types", "directories", "totals", "exit_code"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "tool": {"$ref": "#/$defs/component"},
+    "engine": {"$ref": "#/$defs/component"},
+    "provider": {"$ref": "#/$defs/provider"},
+    "modules": {"type": "array", "items": {"$ref": "#/$defs/module_version"}},
+    "unused_modules": {"type": "array", "items": {"$ref": "#/$defs/unused_module"}},
+    "types": {"type": "array", "items": {"$ref": "#/$defs/type_count"}},
+    "directories": {"type": "array", "items": {"$ref": "#/$defs/directory"}},
+    "skipped": {"type": "array", "items": {"$ref": "#/$defs/skipped"}},
+    "excluded": {"type": "array", "items": {"$ref": "#/$defs/excluded"}},
+    "failures": {"type": "array", "items": {"type": "string"}},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "totals": {"$ref": "#/$defs/total"},
+    "not_in_cloud": {"type": "array", "items": {"$ref": "#/$defs/not_in_cloud"}},
+    "moved": {"type": "array", "items": {"$ref": "#/$defs/move"}},
+    "departed": {"type": "array", "items": {"$ref": "#/$defs/move"}},
+    "incomplete_handovers": {"type": "array", "items": {"$ref": "#/$defs/incomplete_handover"}},
+    "kept_roots": {"type": "array", "items": {"$ref": "#/$defs/kept_root"}},
+    "split_roots": {"type": "array", "items": {"$ref": "#/$defs/split_root"}},
+    "merges": {"type": "array", "items": {"$ref": "#/$defs/merge"}},
+    "scopes": {"type": "array", "items": {"$ref": "#/$defs/scope_count"}},
+    "listings": {"type": "array", "items": {"$ref": "#/$defs/listing"}},
+    "tags": {"type": "array", "items": {"$ref": "#/$defs/tag_count"}},
+    "owners": {"description": "Counts by who owns the resources, as their tags say; omitted when no listed resource has an owner.", "type": "array", "items": {"$ref": "#/$defs/owner_count"}},
+    "cloudformation_stacks": {"type": "array", "items": {"$ref": "#/$defs/stack"}},
+    "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "exit_code": {"enum": [0, 1, 2, 3, 130, 143]}
+  },
+  "$defs": {
+    "count": {"type": "integer", "minimum": 0},
+    "stringList": {"type": "array", "items": {"type": "string"}},
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": {"type": "string"},
+        "version": {"type": "string"}
+      }
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "constraint"],
+      "properties": {
+        "source": {"type": "string"},
+        "constraint": {"type": "string"},
+        "version": {"type": "string"},
+        "held_back": {"type": "string"}
+      }
+    },
+    "module_version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "version", "latest"],
+      "properties": {
+        "source": {"type": "string"},
+        "version": {"type": "string"},
+        "latest": {"type": "string"}
+      }
+    },
+    "unused_module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "version", "accepts"],
+      "properties": {
+        "source": {"type": "string"},
+        "version": {"type": "string"},
+        "accepts": {"type": "string"}
+      }
+    },
+    "total": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["discovered", "imported", "left_out", "skipped", "excluded", "failed"],
+      "properties": {
+        "discovered": {"$ref": "#/$defs/count"},
+        "imported": {"$ref": "#/$defs/count"},
+        "left_out": {"$ref": "#/$defs/count"},
+        "skipped": {"$ref": "#/$defs/count"},
+        "excluded": {"$ref": "#/$defs/count"},
+        "failed": {"$ref": "#/$defs/count"},
+        "managed": {"$ref": "#/$defs/count"},
+        "other_tool": {"$ref": "#/$defs/count"},
+        "cloud": {"$ref": "#/$defs/count"}
+      }
+    },
+    "type_count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "discovered", "imported", "left_out", "skipped", "excluded", "failed"],
+      "properties": {
+        "type": {"type": "string"},
+        "discovered": {"$ref": "#/$defs/count"},
+        "imported": {"$ref": "#/$defs/count"},
+        "left_out": {"$ref": "#/$defs/count"},
+        "skipped": {"$ref": "#/$defs/count"},
+        "excluded": {"$ref": "#/$defs/count"},
+        "failed": {"$ref": "#/$defs/count"},
+        "managed": {"$ref": "#/$defs/count"},
+        "other_tool": {"$ref": "#/$defs/count"},
+        "cloud": {"$ref": "#/$defs/count"}
+      }
+    },
+    "scope_count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "discovered", "imported", "left_out", "skipped", "excluded", "failed"],
+      "properties": {
+        "scope": {"type": "string"},
+        "discovered": {"$ref": "#/$defs/count"},
+        "imported": {"$ref": "#/$defs/count"},
+        "left_out": {"$ref": "#/$defs/count"},
+        "skipped": {"$ref": "#/$defs/count"},
+        "excluded": {"$ref": "#/$defs/count"},
+        "failed": {"$ref": "#/$defs/count"},
+        "managed": {"$ref": "#/$defs/count"},
+        "other_tool": {"$ref": "#/$defs/count"},
+        "cloud": {"$ref": "#/$defs/count"}
+      }
+    },
+    "tag_count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "value", "discovered", "imported", "left_out", "skipped", "excluded", "failed"],
+      "properties": {
+        "key": {"type": "string"},
+        "value": {"type": "string"},
+        "discovered": {"$ref": "#/$defs/count"},
+        "imported": {"$ref": "#/$defs/count"},
+        "left_out": {"$ref": "#/$defs/count"},
+        "skipped": {"$ref": "#/$defs/count"},
+        "excluded": {"$ref": "#/$defs/count"},
+        "failed": {"$ref": "#/$defs/count"},
+        "managed": {"$ref": "#/$defs/count"},
+        "other_tool": {"$ref": "#/$defs/count"},
+        "cloud": {"$ref": "#/$defs/count"}
+      }
+    },
+    "owner_count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "discovered", "imported", "left_out", "skipped", "excluded", "failed"],
+      "properties": {
+        "owner": {"description": "Who owns the resources; empty for those with no owner.", "type": "string"},
+        "discovered": {"$ref": "#/$defs/count"},
+        "imported": {"$ref": "#/$defs/count"},
+        "left_out": {"$ref": "#/$defs/count"},
+        "skipped": {"$ref": "#/$defs/count"},
+        "excluded": {"$ref": "#/$defs/count"},
+        "failed": {"$ref": "#/$defs/count"},
+        "managed": {"$ref": "#/$defs/count"},
+        "other_tool": {"$ref": "#/$defs/count"},
+        "cloud": {"$ref": "#/$defs/count"}
+      }
+    },
+    "directory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "imported"],
+      "properties": {
+        "path": {"type": "string"},
+        "scope": {"type": "string"},
+        "imported": {"type": "array", "items": {"$ref": "#/$defs/resource"}},
+        "left_out": {"type": "array", "items": {"$ref": "#/$defs/left_out"}},
+        "secrets": {"type": "array", "items": {"$ref": "#/$defs/secret"}},
+        "warnings": {"type": "array", "items": {"type": "string"}},
+        "modules": {"type": "array", "items": {"$ref": "#/$defs/module"}},
+        "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}},
+        "plans": {"type": "array", "items": {"$ref": "#/$defs/plans"}},
+        "error": {"type": "string"},
+        "merged_into": {"type": "string"}
+      }
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["address", "id"],
+      "properties": {
+        "address": {"type": "string"},
+        "id": {"type": "string"},
+        "cloud_id": {"type": "string"},
+        "owner": {"description": "Who owns it, as its tags say; omitted when they say none or weren't read.", "type": "string"}
+      }
+    },
+    "left_out": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["address", "id", "errors"],
+      "properties": {
+        "address": {"type": "string"},
+        "id": {"type": "string"},
+        "errors": {"$ref": "#/$defs/stringList"},
+        "owner": {"description": "Who owns it, as its tags say; omitted when they say none or weren't read.", "type": "string"}
+      }
+    },
+    "secret": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variable", "address", "attribute"],
+      "properties": {
+        "variable": {"type": "string"},
+        "address": {"type": "string"},
+        "attribute": {"type": "string"}
+      }
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "resources"],
+      "properties": {
+        "name": {"type": "string"},
+        "source": {"type": "string"},
+        "version": {"type": "string"},
+        "resources": {"$ref": "#/$defs/stringList"},
+        "declined": {"type": "string"}
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "passed"],
+      "properties": {
+        "name": {"type": "string"},
+        "passed": {"type": "boolean"},
+        "skipped": {"type": "boolean"},
+        "details": {"type": "array", "items": {"type": "string"}},
+        "reason": {"enum": ["not_run", "tool_missing"]}
+      }
+    },
+    "plans": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "plans", "shows"],
+      "properties": {
+        "step": {"enum": ["snapshot", "generate", "prepare", "repair", "secrets", "tidy", "finish", "refine", "gate", "merge"]},
+        "plans": {"$ref": "#/$defs/count"},
+        "shows": {"$ref": "#/$defs/count"}
+      }
+    },
+    "skipped": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "count", "reason"],
+      "properties": {
+        "type": {"type": "string"},
+        "count": {"$ref": "#/$defs/count"},
+        "reason": {"type": "string"}
+      }
+    },
+    "excluded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "reason"],
+      "properties": {
+        "type": {"type": "string"},
+        "id": {"type": "string"},
+        "reason": {"type": "string"},
+        "scope": {"type": "string"},
+        "owner": {"enum": ["terraform_state", "terraform_tag", "terraform_root", "cloudformation", "other_tool", "cloud", "selection"]},
+        "owned_by": {"description": "Who owns it, as its tags say (owner is what manages it); omitted when they say none or weren't read.", "type": "string"}
+      }
+    },
+    "not_in_cloud": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "address", "id"],
+      "properties": {
+        "path": {"type": "string"},
+        "address": {"type": "string"},
+        "id": {"type": "string"},
+        "scope": {"type": "string"},
+        "environment": {"type": "string"},
+        "removed": {"type": "boolean"}
+      }
+    },
+    "move": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "from_root", "from", "to_root"],
+      "properties": {
+        "type": {"type": "string"},
+        "id": {"type": "string"},
+        "from_root": {"type": "string"},
+        "from": {"type": "string"},
+        "to_root": {"type": "string"},
+        "to": {"type": "string"}
+      }
+    },
+    "incomplete_handover": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "from_root", "from", "to_root", "failed_root", "warning"],
+      "properties": {
+        "type": {"type": "string"},
+        "id": {"type": "string"},
+        "from_root": {"type": "string"},
+        "from": {"type": "string"},
+        "to_root": {"type": "string"},
+        "to": {"type": "string"},
+        "failed_root": {"type": "string"},
+        "warning": {"type": "string"}
+      }
+    },
+    "kept_root": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "environments"],
+      "properties": {
+        "path": {"type": "string"},
+        "environments": {"$ref": "#/$defs/stringList"},
+        "scope": {"type": "string"}
+      }
+    },
+    "split_root": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "resources", "threshold", "roots"],
+      "properties": {
+        "path": {"type": "string"},
+        "resources": {"$ref": "#/$defs/count"},
+        "threshold": {"$ref": "#/$defs/count"},
+        "roots": {"$ref": "#/$defs/stringList"},
+        "scope": {"type": "string"}
+      }
+    },
+    "merged_root": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["env", "path"],
+      "properties": {
+        "env": {"type": "string"},
+        "path": {"type": "string"}
+      }
+    },
+    "merge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "environments", "roots", "merged"],
+      "properties": {
+        "path": {"type": "string"},
+        "environments": {"$ref": "#/$defs/stringList"},
+        "roots": {"type": "array", "items": {"$ref": "#/$defs/merged_root"}},
+        "merged": {"type": "boolean"},
+        "reason": {"type": "string"},
+        "shared": {"$ref": "#/$defs/count"},
+        "residue": {"type": "array", "items": {"$ref": "#/$defs/merge_residue"}},
+        "variables": {"type": "array", "items": {"type": "string"}},
+        "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}},
+        "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+        "unchanged": {"type": "boolean"},
+        "unplanned": {"type": "array", "items": {"type": "string"}},
+        "apart": {"type": "array", "items": {"$ref": "#/$defs/merged_root"}},
+        "apart_reason": {"type": "string"}
+      }
+    },
+    "merge_residue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["env", "address", "merged_address", "reason"],
+      "properties": {
+        "env": {"type": "string"},
+        "address": {"type": "string"},
+        "merged_address": {"type": "string"},
+        "reason": {"type": "string"}
+      }
+    },
+    "listing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "complete"],
+      "properties": {
+        "scope": {"type": "string"},
+        "complete": {"type": "boolean"},
+        "filters": {"type": "array", "items": {"enum": ["id", "tag", "where", "services", "group", "partial"]}},
+        "complete_types": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "scanner", "rule"],
+      "properties": {
+        "root": {"type": "string"},
+        "environment": {"type": "string"},
+        "address": {"type": "string"},
+        "type": {"type": "string"},
+        "id": {"type": "string"},
+        "scope": {"type": "string"},
+        "service": {"type": "string"},
+        "scanner": {"type": "string"},
+        "rule": {"type": "string"},
+        "severity": {"type": "string"},
+        "location": {"type": "string"},
+        "message": {"type": "string"}
+      }
+    },
+    "stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "id", "region", "status", "resources", "safe_to_delete"],
+      "properties": {
+        "name": {"type": "string"},
+        "id": {"type": "string"},
+        "region": {"type": "string"},
+        "status": {"type": "string"},
+        "parent": {"type": "string"},
+        "root": {"type": "string"},
+        "nested_as": {"type": "string"},
+        "template_url": {"type": "string"},
+        "deleted": {"type": "boolean"},
+        "unreadable": {"type": "string"},
+        "warnings": {"type": "array", "items": {"type": "string"}},
+        "template": {"type": "string"},
+        "retain_template": {"type": "string"},
+        "retain_template_bytes": {"$ref": "#/$defs/count"},
+        "resources": {"type": "array", "items": {"$ref": "#/$defs/stack_resource"}},
+        "safe_to_delete": {"type": "boolean"},
+        "blockers": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "stack_resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["logical_id", "type", "status", "outcome"],
+      "properties": {
+        "logical_id": {"type": "string"},
+        "type": {"type": "string"},
+        "physical_id": {"type": "string"},
+        "status": {"type": "string"},
+        "not_importable": {"type": "string"},
+        "must_remove": {"type": "boolean"},
+        "acknowledged": {"type": "boolean"},
+        "retain": {"type": "array", "items": {"type": "string"}},
+        "matches": {"type": "array", "items": {"$ref": "#/$defs/stack_match"}},
+        "outcome": {"enum": ["imported", "excluded", "not_imported", "not_found", "not_importable", "acknowledged", "only_in_cloudformation", "nested_stack", "deleted"]},
+        "reason": {"type": "string"}
+      }
+    },
+    "stack_match": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id"],
+      "properties": {
+        "scope": {"type": "string"},
+        "type": {"type": "string"},
+        "id": {"type": "string"},
+        "path": {"type": "string"},
+        "address": {"type": "string"}
+      }
+    }
+  }
+}

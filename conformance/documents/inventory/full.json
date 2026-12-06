@@ -1,0 +1,225 @@
+{
+  "schema": "arkwarden-import/inventory/v1",
+  "run_id": "3937f14e-15d9-5a3f-b73f-ee6f303235a9",
+  "generated_at": "2026-12-01T10:05:00Z",
+  "tool": {
+    "name": "arkwarden-import",
+    "version": "v0.1.0"
+  },
+  "cloud": "aws",
+  "scopes": [
+    "aws/1/eu-west-2"
+  ],
+  "resources": [
+    {
+      "type": "aws_iam_role",
+      "id": "app",
+      "account": "unknown",
+      "status": "unmanaged",
+      "status_basis": "none"
+    },
+    {
+      "type": "aws_s3_bucket",
+      "id": "old",
+      "account": "unknown",
+      "status": "unmanaged",
+      "status_basis": "none",
+      "owner": "cloud"
+    },
+    {
+      "type": "aws_instance",
+      "id": "i-1",
+      "account": "1",
+      "status": "unmanaged",
+      "status_basis": "none",
+      "region": "eu-west-2"
+    },
+    {
+      "type": "aws_lb",
+      "id": "arn:lb",
+      "account": "1",
+      "status": "unmanaged",
+      "status_basis": "none",
+      "region": "eu-west-2"
+    },
+    {
+      "type": "aws_s3_bucket",
+      "id": "logs",
+      "account": "1",
+      "status": "unmanaged",
+      "status_basis": "none",
+      "region": "eu-west-2",
+      "findings": {
+        "total": 1,
+        "by_severity": {
+          "high": 1
+        },
+        "by_rule": {
+          "AVD-AWS-0086": 1
+        }
+      }
+    },
+    {
+      "type": "aws_vpc",
+      "id": "vpc-default",
+      "account": "1",
+      "status": "unmanaged",
+      "status_basis": "none",
+      "region": "eu-west-2",
+      "owner": "cloud"
+    }
+  ],
+  "redaction": {
+    "tag_keys_dropped": [],
+    "ids_hashed": false,
+    "hash_alg": "hmac-sha256"
+  },
+  "filters": {
+    "id": false,
+    "tag": true,
+    "where": false,
+    "services": true,
+    "group": false,
+    "partial": false
+  },
+  "coverage": {
+    "totals": {
+      "discovered": 4,
+      "imported": 3,
+      "left_out": 1,
+      "skipped": 1,
+      "excluded": 2,
+      "failed": 1,
+      "managed": 1,
+      "other_tool": 1,
+      "cloud": 1
+    },
+    "types": [
+      {
+        "type": "aws_iam_role",
+        "counts": {
+          "discovered": 1,
+          "imported": 1,
+          "left_out": 0,
+          "skipped": 0,
+          "excluded": 0,
+          "failed": 0,
+          "managed": 0,
+          "other_tool": 0,
+          "cloud": 0
+        },
+        "complete": false
+      },
+      {
+        "type": "aws_instance",
+        "counts": {
+          "discovered": 0,
+          "imported": 1,
+          "left_out": 0,
+          "skipped": 0,
+          "excluded": 0,
+          "failed": 0,
+          "managed": 0,
+          "other_tool": 0,
+          "cloud": 0
+        },
+        "complete": false
+      },
+      {
+        "type": "aws_lb",
+        "counts": {
+          "discovered": 0,
+          "imported": 0,
+          "left_out": 1,
+          "skipped": 0,
+          "excluded": 0,
+          "failed": 1,
+          "managed": 0,
+          "other_tool": 0,
+          "cloud": 0
+        },
+        "complete": false
+      },
+      {
+        "type": "aws_main_route_table_association",
+        "counts": {
+          "discovered": 0,
+          "imported": 0,
+          "left_out": 0,
+          "skipped": 1,
+          "excluded": 0,
+          "failed": 0,
+          "managed": 0,
+          "other_tool": 0,
+          "cloud": 0
+        },
+        "complete": false
+      },
+      {
+        "type": "aws_s3_bucket",
+        "counts": {
+          "discovered": 3,
+          "imported": 1,
+          "left_out": 0,
+          "skipped": 0,
+          "excluded": 1,
+          "failed": 0,
+          "managed": 0,
+          "other_tool": 0,
+          "cloud": 1
+        },
+        "complete": true
+      },
+      {
+        "type": "aws_vpc",
+        "counts": {
+          "discovered": 0,
+          "imported": 0,
+          "left_out": 0,
+          "skipped": 0,
+          "excluded": 1,
+          "failed": 0,
+          "managed": 0,
+          "other_tool": 0,
+          "cloud": 1
+        },
+        "complete": false
+      },
+      {
+        "type": "aws_x",
+        "counts": {
+          "discovered": 1,
+          "imported": 0,
+          "left_out": 0,
+          "skipped": 0,
+          "excluded": 0,
+          "failed": 0,
+          "managed": 1,
+          "other_tool": 1,
+          "cloud": 1
+        },
+        "complete": false
+      }
+    ],
+    "scopes": [
+      {
+        "scope": "aws/1/eu-west-2",
+        "counts": {
+          "discovered": 1,
+          "imported": 0,
+          "left_out": 0,
+          "skipped": 0,
+          "excluded": 0,
+          "failed": 0,
+          "managed": 1,
+          "other_tool": 1,
+          "cloud": 1
+        },
+        "complete": false,
+        "complete_types": [
+          "aws_s3_bucket"
+        ]
+      }
+    ]
+  }
+}

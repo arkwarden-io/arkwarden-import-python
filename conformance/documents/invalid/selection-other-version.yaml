@@ -1,0 +1,32 @@
+version: 2
+defaults:
+  include: true
+rules:
+- exclude:
+    type:
+    - aws_cloudwatch_log_group
+    id:
+    - /aws/lambda/*
+    name:
+    - '*'
+    tags:
+      env:
+      - dev
+- include:
+    type:
+    - aws_s3_bucket
+resources:
+- type: aws_s3_bucket
+  id: logs
+  name: logs
+  scope: aws/123456789012/eu-west-2
+  service: s3
+  tags:
+    env: dev
+  include: false
+  reason: managed by CloudFormation stack app
+  note: to delete
+  new: true
+- type: aws_vpc
+  id: vpc-1
+  include: true

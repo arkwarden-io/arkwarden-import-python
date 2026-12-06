@@ -1,0 +1,82 @@
+[
+  {
+    "path": "aws/1/eu-west-2",
+    "checks": [
+      {
+        "name": "G1 format",
+        "passed": true
+      },
+      {
+        "name": "G2 validate",
+        "passed": true
+      },
+      {
+        "name": "G3 plan",
+        "passed": true
+      },
+      {
+        "name": "G4 standards",
+        "passed": true
+      },
+      {
+        "name": "G5 scanners",
+        "passed": true,
+        "skipped": true,
+        "details": [
+          "trivy isn't installed"
+        ],
+        "reason": "tool_missing"
+      },
+      {
+        "name": "G6 secrets",
+        "passed": true,
+        "skipped": true,
+        "details": [
+          "didn't run"
+        ],
+        "reason": "not_run"
+      },
+      {
+        "name": "G7 determinism",
+        "passed": true
+      },
+      {
+        "name": "G8 moves",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "path": "aws/eu-west-2",
+    "environment": "prod",
+    "checks": [
+      {
+        "name": "G5 scanners",
+        "passed": true
+      }
+    ],
+    "findings": [
+      {
+        "root": "aws/eu-west-2",
+        "environment": "prod",
+        "address": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "id": "acme-logs",
+        "scanner": "trivy",
+        "rule": "AWS-0089",
+        "severity": "LOW",
+        "location": "main.tf",
+        "message": "S3 Bucket Logging"
+      },
+      {
+        "root": "aws/eu-west-2",
+        "environment": "prod",
+        "scanner": "tflint",
+        "rule": "terraform_required_version",
+        "severity": "warning",
+        "location": "providers.tf:1",
+        "message": "required_version is required"
+      }
+    ]
+  }
+]

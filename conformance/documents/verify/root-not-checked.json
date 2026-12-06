@@ -1,0 +1,17 @@
+[
+  {
+    "path": "aws/1/global",
+    "environment": "dev",
+    "checks": [],
+    "error": "terraform init: registry unreachable"
+  },
+  {
+    "path": "aws/1/eu-west-2",
+    "checks": [
+      {
+        "name": "G1 format",
+        "passed": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,157 @@
+# Copyright 2026 Gabriel Ignat
+# SPDX-License-Identifier: Apache-2.0
+"""Run the binary, sync and async, stream its stderr and wait for its exit."""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import inspect
+import os
+import subprocess
+import threading
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from typing import Any
+
+from .errors import BinaryNotFound
+
+StderrCallback = Callable[[str], Any]
+"""Called with each line of stderr (without the newline) as it arrives; may be async in the async client."""
+
+GRACE = 10.0
+"""Seconds a command gets to stop after it was asked to, before it is killed."""
+
+
+@dataclass(frozen=True)
+class Raw:
+    exit_code: int
+    stdout: str
+    stderr: str
+
+
+def _environment(env: Mapping[str, str] | None) -> dict[str, str]:
+    return {**os.environ, **(env or {})}
+
+
+def _decode(data: bytes) -> str:
+    return data.decode("utf-8", errors="replace")
+
+
+def run_sync(
+    binary: str,
+    args: Sequence[str],
+    *,
+    env: Mapping[str, str] | None = None,
+    cwd: str | os.PathLike[str] | None = None,
+    on_stderr: StderrCallback | None = None,
+    timeout: float | None = None,
+) -> Raw:
+    """Run the binary to its end. stdin is closed, so nothing waits for a person."""
+    try:
+        proc = subprocess.Popen(
+            [binary, *args],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=_environment(env),
+            cwd=cwd,
+        )
+    except FileNotFoundError as err:
+        raise BinaryNotFound(f"cannot run {binary}: {err}") from err
+    assert proc.stdout is not None and proc.stderr is not None
+    out_chunks: list[bytes] = []
+    err_lines: list[bytes] = []
+
+    def read_stdout() -> None:
+        assert proc.stdout is not None
+        out_chunks.append(proc.stdout.read())
+
+    def pump() -> None:
+        assert proc.stderr is not None
+        for line in proc.stderr:
+            err_lines.append(line)
+            if on_stderr is not None:
+                on_stderr(_decode(line).rstrip("\r\n"))
+
+    readers = [threading.Thread(target=read_stdout, daemon=True), threading.Thread(target=pump, daemon=True)]
+    for reader in readers:
+        reader.start()
+    try:
+        proc.wait(timeout=timeout)
+    except BaseException:
+        _stop_sync(proc)
+        raise
+    finally:
+        for reader in readers:
+            reader.join(timeout=GRACE)
+    return Raw(proc.returncode, _decode(b"".join(out_chunks)), _decode(b"".join(err_lines)))
+
+
+def _stop_sync(proc: subprocess.Popen[bytes]) -> None:
+    """Ask the command to stop as it would on Ctrl-C, and kill it if it doesn't."""
+    if proc.poll() is not None:
+        return
+    with contextlib.suppress(ProcessLookupError, OSError):
+        proc.terminate()
+    try:
+        proc.wait(timeout=GRACE)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
+
+
+async def run_async(
+    binary: str,
+    args: Sequence[str],
+    *,
+    env: Mapping[str, str] | None = None,
+    cwd: str | os.PathLike[str] | None = None,
+    on_stderr: StderrCallback | None = None,
+    timeout: float | None = None,  # noqa: ASYNC109 (a plain number of seconds, as in the sync client)
+) -> Raw:
+    """The same, for asyncio. Cancelling the task stops the command."""
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            binary,
+            *args,
+            stdin=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            env=_environment(env),
+            cwd=cwd,
+        )
+    except FileNotFoundError as err:
+        raise BinaryNotFound(f"cannot run {binary}: {err}") from err
+    assert proc.stdout is not None and proc.stderr is not None
+    err_lines: list[bytes] = []
+
+    async def pump() -> None:
+        assert proc.stderr is not None
+        async for line in proc.stderr:
+            err_lines.append(line)
+            if on_stderr is not None:
+                result = on_stderr(_decode(line).rstrip("\r\n"))
+                if inspect.isawaitable(result):
+                    await result
+
+    async def everything() -> bytes:
+        assert proc.stdout is not None
+        out, _ = await asyncio.gather(proc.stdout.read(), pump())
+        await proc.wait()
+        return out
+
+    try:
+        out = await asyncio.wait_for(everything(), timeout)
+    except BaseException:
+        if proc.returncode is None:
+            with contextlib.suppress(ProcessLookupError):
+                proc.terminate()
+            try:
+                await asyncio.wait_for(proc.wait(), GRACE)
+            except TimeoutError:
+                proc.kill()
+                await proc.wait()
+        raise
+    assert proc.returncode is not None
+    return Raw(proc.returncode, _decode(out), _decode(b"".join(err_lines)))
