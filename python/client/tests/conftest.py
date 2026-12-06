@@ -38,8 +38,9 @@ fi
 if [ -n "$STUB_LOG" ]; then
   { for a in "$@"; do printf '%s\\n' "$a"; done; echo "--"; } >> "$STUB_LOG"
 fi
+[ -n "$STUB_SLEEP" ] && { trap 'exit 143' TERM; trap 'exit 130' INT; }
 [ -n "$STUB_PIDFILE" ] && echo $$ > "$STUB_PIDFILE"
-[ -n "$STUB_SLEEP" ] && { trap 'exit 143' TERM; trap 'exit 130' INT; i=0; while [ $i -lt $STUB_SLEEP ]; do sleep 0.05; i=$((i+1)); done; }
+[ -n "$STUB_SLEEP" ] && { i=0; while [ $i -lt $STUB_SLEEP ]; do sleep 0.05; i=$((i+1)); done; }
 [ -n "$STUB_STDERR" ] && cat "$STUB_STDERR" >&2
 [ -n "$STUB_WRITE" ] && cp "$STUB_WRITE" "${STUB_WRITE_TO}"
 [ -n "$STUB_STDOUT" ] && cat "$STUB_STDOUT"
