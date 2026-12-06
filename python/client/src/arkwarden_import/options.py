@@ -628,6 +628,7 @@ class McpOptions(TypedDict, total=False):
 class PickOptions(TypedDict, total=False):
     """The flags of `arkwarden-import pick`."""
 
+    owner_keys: list[str]
     selection: str
     verbose: bool
 
@@ -1218,6 +1219,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "verbose": ("verbose", "bool"),
     },
     "pick": {
+        "owner_keys": ("owner-keys", "stringSlice"),
         "selection": ("selection", "string"),
         "verbose": ("verbose", "bool"),
     },
