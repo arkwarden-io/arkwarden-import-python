@@ -29,6 +29,14 @@ BINARY = os.environ.get("ARKWARDEN_IMPORT_BINARY")
 pytestmark = pytest.mark.skipif(not BINARY, reason="ARKWARDEN_IMPORT_BINARY is not set")
 
 
+@pytest.fixture(autouse=True)
+def outside_ci(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Run the binary as it runs outside CI: in GitHub Actions it names the run in each document."""
+    for name in list(os.environ):
+        if name == "CI" or name.startswith("GITHUB_"):
+            monkeypatch.delenv(name)
+
+
 def prepare(case: dict[str, Any], tmp_path: Path) -> Path:
     directory = tmp_path / "dir"
     directory.mkdir()
