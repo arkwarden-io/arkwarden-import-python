@@ -121,6 +121,7 @@ jobs:
       - name: Get its source
         run: |
           git clone --quiet https://github.com/arkwarden-io/arkwarden-import.git import-src
+          git -C import-src fetch --quiet origin "${{ steps.upstream.outputs.ref }}"
           git -C import-src checkout --quiet "${{ steps.upstream.outputs.ref }}"
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
