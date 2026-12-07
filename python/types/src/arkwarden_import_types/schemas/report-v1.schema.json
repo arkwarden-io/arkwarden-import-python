@@ -13,6 +13,7 @@
     "provider": {"$ref": "#/$defs/provider"},
     "modules": {"type": "array", "items": {"$ref": "#/$defs/module_version"}},
     "unused_modules": {"type": "array", "items": {"$ref": "#/$defs/unused_module"}},
+    "match": {"$ref": "#/$defs/match"},
     "types": {"type": "array", "items": {"$ref": "#/$defs/type_count"}},
     "directories": {"type": "array", "items": {"$ref": "#/$defs/directory"}},
     "skipped": {"type": "array", "items": {"$ref": "#/$defs/skipped"}},
@@ -66,6 +67,26 @@
         "source": {"type": "string"},
         "version": {"type": "string"},
         "latest": {"type": "string"}
+      }
+    },
+    "match": {
+      "description": "What --match took from an existing Terraform repository: the aspects of how its team writes Terraform that the roots match, and those they keep as arkwarden-import writes them, each with the reason. Omitted without --match.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dir"],
+      "properties": {
+        "dir": {"type": "string"},
+        "matched": {"type": "array", "items": {"$ref": "#/$defs/match_item"}},
+        "unmatched": {"type": "array", "items": {"$ref": "#/$defs/match_item"}}
+      }
+    },
+    "match_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["aspect", "detail"],
+      "properties": {
+        "aspect": {"enum": ["required_version", "provider", "module", "layout", "labels"]},
+        "detail": {"type": "string"}
       }
     },
     "unused_module": {

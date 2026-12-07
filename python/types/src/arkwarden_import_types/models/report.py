@@ -37,6 +37,14 @@ class ModuleVersion(BaseModel):
     latest: str
 
 
+class MatchItem(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    aspect: Literal["required_version", "provider", "module", "layout", "labels"] | str
+    detail: str
+
+
 class UnusedModule(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
@@ -362,6 +370,15 @@ class StackMatch(BaseModel):
     address: str | None = None
 
 
+class Match(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    dir: str
+    matched: list[MatchItem] | None = None
+    unmatched: list[MatchItem] | None = None
+
+
 class Directory(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
@@ -462,6 +479,7 @@ class Report(BaseModel):
     provider: Provider
     modules: list[ModuleVersion] | None = None
     unused_modules: list[UnusedModule] | None = None
+    match: Match | None = None
     types: list[TypeCount]
     directories: list[Directory]
     skipped: list[Skipped] | None = None

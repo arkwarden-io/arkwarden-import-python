@@ -33,6 +33,17 @@ class Check(BaseModel):
     reason: Literal["not_run", "tool_missing"] | str | None = None
 
 
+class Change(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    address: str
+    actions: list[
+        Literal["create", "read", "update", "delete", "no-op", "forget"] | str
+    ]
+    attributes: list[str] | None = None
+
+
 class Finding(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
@@ -58,6 +69,7 @@ class Root(BaseModel):
     path: str
     environment: str | None = None
     checks: list[Check]
+    changes: list[Change] | None = None
     findings: list[Finding] | None = None
     error: str | None = None
 
@@ -67,5 +79,5 @@ class VerifyResults(RootModel[list[Root]]):
         list[Root], Field(title="arkwarden-import verify results, version 1")
     ]
     """
-    What arkwarden-import verify writes into _reports/verify.json, and prints with --format json: one entry for each root it checked, in the roots' order (for a root that environments share, one for each environment it planned), with the checks of the verification gate, what the scanners found, or why the root couldn't be checked. The document is an array and has no schema_version: its version is the name of this file. A root that couldn't be checked has an error and an empty checks array, never null; a run with no result is an empty array.
+    What arkwarden-import verify writes into _reports/verify.json, and prints with --format json: one entry for each root it checked, in the roots' order (for a root that environments share, one for each environment it planned), with the checks of the verification gate, the changes its plan has besides importing, what the scanners found, or why the root couldn't be checked. The document is an array and has no schema_version: its version is the name of this file. A root that couldn't be checked has an error and an empty checks array, never null; a run with no result is an empty array.
     """

@@ -65,6 +65,7 @@ class AwsOptions(TypedDict, total=False):
     list_parallel: int
     list_timeout: str
     managed_state: list[str]
+    match: str
     merge_environments: bool
     modules: str
     organization: bool
@@ -122,6 +123,7 @@ class AzureOptions(TypedDict, total=False):
     list_timeout: str
     managed_state: list[str]
     management_group: str
+    match: str
     merge_environments: bool
     modules: str
     out: str
@@ -196,6 +198,7 @@ class DiscoverAwsOptions(TypedDict, total=False):
     list_parallel: int
     list_timeout: str
     managed_state: list[str]
+    match: str
     merge_environments: bool
     modules: str
     organization: bool
@@ -254,6 +257,7 @@ class DiscoverAzureOptions(TypedDict, total=False):
     list_timeout: str
     managed_state: list[str]
     management_group: str
+    match: str
     merge_environments: bool
     modules: str
     out: str
@@ -308,6 +312,7 @@ class DiscoverGoogleOptions(TypedDict, total=False):
     list_parallel: int
     list_timeout: str
     managed_state: list[str]
+    match: str
     merge_environments: bool
     modules: str
     organization: str
@@ -423,6 +428,7 @@ class GoogleOptions(TypedDict, total=False):
     list_parallel: int
     list_timeout: str
     managed_state: list[str]
+    match: str
     merge_environments: bool
     modules: str
     organization: str
@@ -480,6 +486,7 @@ class ImportAwsOptions(TypedDict, total=False):
     list_parallel: int
     list_timeout: str
     managed_state: list[str]
+    match: str
     merge_environments: bool
     modules: str
     organization: bool
@@ -537,6 +544,7 @@ class ImportAzureOptions(TypedDict, total=False):
     list_timeout: str
     managed_state: list[str]
     management_group: str
+    match: str
     merge_environments: bool
     modules: str
     out: str
@@ -590,6 +598,7 @@ class ImportGoogleOptions(TypedDict, total=False):
     list_parallel: int
     list_timeout: str
     managed_state: list[str]
+    match: str
     merge_environments: bool
     modules: str
     organization: str
@@ -661,7 +670,9 @@ class VerifyOptions(TypedDict, total=False):
     out: str
     parallel: int
     policy: list[str]
+    root: list[str]
     terraform_path: str
+    untrusted_roots: bool
     verbose: bool
 
 
@@ -701,6 +712,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "list_parallel": ("list-parallel", "int"),
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
+        "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
         "modules": ("modules", "string"),
         "organization": ("organization", "bool"),
@@ -755,6 +767,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
         "management_group": ("management-group", "string"),
+        "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
         "modules": ("modules", "string"),
         "out": ("out", "string"),
@@ -820,6 +833,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "list_parallel": ("list-parallel", "int"),
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
+        "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
         "modules": ("modules", "string"),
         "organization": ("organization", "bool"),
@@ -875,6 +889,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
         "management_group": ("management-group", "string"),
+        "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
         "modules": ("modules", "string"),
         "out": ("out", "string"),
@@ -926,6 +941,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "list_parallel": ("list-parallel", "int"),
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
+        "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
         "modules": ("modules", "string"),
         "organization": ("organization", "string"),
@@ -1029,6 +1045,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "list_parallel": ("list-parallel", "int"),
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
+        "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
         "modules": ("modules", "string"),
         "organization": ("organization", "string"),
@@ -1083,6 +1100,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "list_parallel": ("list-parallel", "int"),
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
+        "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
         "modules": ("modules", "string"),
         "organization": ("organization", "bool"),
@@ -1137,6 +1155,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
         "management_group": ("management-group", "string"),
+        "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
         "modules": ("modules", "string"),
         "out": ("out", "string"),
@@ -1187,6 +1206,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "list_parallel": ("list-parallel", "int"),
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
+        "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
         "modules": ("modules", "string"),
         "organization": ("organization", "string"),
@@ -1243,7 +1263,9 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "out": ("out", "string"),
         "parallel": ("parallel", "int"),
         "policy": ("policy", "stringSlice"),
+        "root": ("root", "stringArray"),
         "terraform_path": ("terraform-path", "string"),
+        "untrusted_roots": ("untrusted-roots", "bool"),
         "verbose": ("verbose", "bool"),
     },
     "version": {

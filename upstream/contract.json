@@ -191,6 +191,12 @@
         "persistent": true
       },
       {
+        "name": "match",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "merge-environments",
         "type": "bool",
         "default": "true",
@@ -530,6 +536,12 @@
       },
       {
         "name": "management-group",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
+        "name": "match",
         "type": "string",
         "default": "",
         "persistent": true
@@ -961,6 +973,12 @@
         "persistent": true
       },
       {
+        "name": "match",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "merge-environments",
         "type": "bool",
         "default": "true",
@@ -1299,6 +1317,12 @@
         "persistent": true
       },
       {
+        "name": "match",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "merge-environments",
         "type": "bool",
         "default": "true",
@@ -1609,6 +1633,12 @@
         "name": "managed-state",
         "type": "stringSlice",
         "default": "[]",
+        "persistent": true
+      },
+      {
+        "name": "match",
+        "type": "string",
+        "default": "",
         "persistent": true
       },
       {
@@ -2242,6 +2272,12 @@
         "persistent": true
       },
       {
+        "name": "match",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "merge-environments",
         "type": "bool",
         "default": "true",
@@ -2595,6 +2631,12 @@
         "persistent": true
       },
       {
+        "name": "match",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "merge-environments",
         "type": "bool",
         "default": "true",
@@ -2933,6 +2975,12 @@
         "persistent": true
       },
       {
+        "name": "match",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "merge-environments",
         "type": "bool",
         "default": "true",
@@ -3243,6 +3291,12 @@
         "name": "managed-state",
         "type": "stringSlice",
         "default": "[]",
+        "persistent": true
+      },
+      {
+        "name": "match",
+        "type": "string",
+        "default": "",
         "persistent": true
       },
       {
@@ -3565,9 +3619,29 @@
         "persistent": false
       },
       {
+        "name": "root",
+        "type": "stringArray",
+        "default": "[]",
+        "persistent": false
+      },
+      {
+        "name": "roots-digest",
+        "type": "string",
+        "default": "",
+        "persistent": false,
+        "hidden": true
+      },
+      {
         "name": "terraform-path",
         "type": "string",
         "default": "",
+        "persistent": false
+      },
+      {
+        "name": "untrusted-roots",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
         "persistent": false
       }
     ]
