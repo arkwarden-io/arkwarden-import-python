@@ -175,6 +175,8 @@ class DiscoverAwsOptions(TypedDict, total=False):
     accounts: list[str]
     all: bool
     allow_partial: bool
+    app: list[str]
+    app_dependents: bool
     assume_role: str
     catalogue: str
     cfn_ignore: list[str]
@@ -236,6 +238,8 @@ class DiscoverAzureOptions(TypedDict, total=False):
 
     all: bool
     allow_partial: bool
+    app: list[str]
+    app_dependents: bool
     azapi: bool
     catalogue: str
     check: bool
@@ -291,6 +295,8 @@ class DiscoverGoogleOptions(TypedDict, total=False):
 
     all: bool
     allow_partial: bool
+    app: list[str]
+    app_dependents: bool
     beta: bool
     catalogue: str
     check: bool
@@ -810,6 +816,8 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "accounts": ("accounts", "stringSlice"),
         "all": ("all", "bool"),
         "allow_partial": ("allow-partial", "bool"),
+        "app": ("app", "stringArray"),
+        "app_dependents": ("app-dependents", "bool"),
         "assume_role": ("assume-role", "string"),
         "catalogue": ("catalogue", "string"),
         "cfn_ignore": ("cfn-ignore", "stringArray"),
@@ -868,6 +876,8 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
     "discover azure": {
         "all": ("all", "bool"),
         "allow_partial": ("allow-partial", "bool"),
+        "app": ("app", "stringArray"),
+        "app_dependents": ("app-dependents", "bool"),
         "azapi": ("azapi", "bool"),
         "catalogue": ("catalogue", "string"),
         "check": ("check", "bool"),
@@ -920,6 +930,8 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
     "discover google": {
         "all": ("all", "bool"),
         "allow_partial": ("allow-partial", "bool"),
+        "app": ("app", "stringArray"),
+        "app_dependents": ("app-dependents", "bool"),
         "beta": ("beta", "bool"),
         "catalogue": ("catalogue", "string"),
         "check": ("check", "bool"),

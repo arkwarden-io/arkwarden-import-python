@@ -34,6 +34,7 @@
     "owners": {"description": "Counts by who owns the resources, as their tags say; omitted when no listed resource has an owner.", "type": "array", "items": {"$ref": "#/$defs/owner_count"}},
     "cloudformation_stacks": {"type": "array", "items": {"$ref": "#/$defs/stack"}},
     "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "names": {"$ref": "#/$defs/names"},
     "exit_code": {"enum": [0, 1, 2, 3, 130, 143]}
   },
   "$defs": {
@@ -404,6 +405,60 @@
         "complete": {"type": "boolean"},
         "filters": {"type": "array", "items": {"enum": ["id", "tag", "where", "services", "group", "partial"]}},
         "complete_types": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "names": {
+      "description": "The cloud names of what was imported: those the vendor's published rule for their type would refuse today, and, where the selection file sets a naming convention, those off it, with counts of the names judged and not judged. Report only: nothing is renamed and the generated Terraform is unchanged. Names are read from the plan the verification gate runs, so judging them makes no cloud request. Absent from a report an earlier release wrote.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clouds", "invalid", "off_convention"],
+      "properties": {
+        "pattern": {"description": "The team's pattern, from the selection file's naming key, if it sets one; the convention counts and off_convention are about it.", "type": "string"},
+        "presets": {"description": "The presets of the naming key, when it sets no pattern.", "type": "array", "items": {"enum": ["azure-caf", "google-blueprint"]}},
+        "clouds": {"description": "For each cloud with imported azurerm_, google_ or aws_ resources.", "type": "array", "items": {"$ref": "#/$defs/name_cloud"}},
+        "invalid": {"type": "array", "items": {"$ref": "#/$defs/invalid_name"}},
+        "off_convention": {"type": "array", "items": {"$ref": "#/$defs/off_convention_name"}}
+      }
+    },
+    "name_cloud": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cloud", "imported", "judged", "not_judged", "convention_judged", "convention_not_judged"],
+      "properties": {
+        "cloud": {"enum": ["azure", "google", "aws"]},
+        "imported": {"description": "Imported resources of the cloud's types.", "$ref": "#/$defs/count"},
+        "judged": {"description": "Names checked against the vendor's rule for their type.", "$ref": "#/$defs/count"},
+        "not_judged": {"description": "Names not checked: the vendor publishes no rule that can be checked for the type (an AWS resource named by its Name tag, a rule stated only in words), the plan didn't show the name, or the resource is exempt.", "$ref": "#/$defs/count"},
+        "convention_judged": {"description": "Names checked against the team's convention; 0 without one.", "$ref": "#/$defs/count"},
+        "convention_not_judged": {"description": "Names the convention couldn't judge: no abbreviation for {abbr} or the preset, a name the plan didn't show, an exempt resource, or a name too long for a convention; 0 without one.", "$ref": "#/$defs/count"}
+      }
+    },
+    "invalid_name": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "address", "type", "id", "name", "reasons"],
+      "properties": {
+        "root": {"type": "string"},
+        "address": {"type": "string"},
+        "type": {"type": "string"},
+        "id": {"type": "string"},
+        "scope": {"type": "string"},
+        "name": {"description": "The cloud name, cut at 256 characters.", "type": "string"},
+        "reasons": {"description": "Why the cloud would refuse it: its length, characters, or a prefix or suffix the vendor reserves.", "type": "array", "items": {"type": "string"}}
+      }
+    },
+    "off_convention_name": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "address", "type", "id", "name", "problem"],
+      "properties": {
+        "root": {"type": "string"},
+        "address": {"type": "string"},
+        "type": {"type": "string"},
+        "id": {"type": "string"},
+        "scope": {"type": "string"},
+        "name": {"description": "The cloud name, cut at 256 characters.", "type": "string"},
+        "problem": {"description": "What the name should look like.", "type": "string"}
       }
     },
     "finding": {

@@ -836,6 +836,19 @@
         "persistent": true
       },
       {
+        "name": "app",
+        "type": "stringArray",
+        "default": "[]",
+        "persistent": true
+      },
+      {
+        "name": "app-dependents",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
         "name": "assume-role",
         "type": "string",
         "default": "arn:aws:iam::{account}:role/arkwarden-import-readonly",
@@ -1191,6 +1204,19 @@
         "persistent": true
       },
       {
+        "name": "app",
+        "type": "stringArray",
+        "default": "[]",
+        "persistent": true
+      },
+      {
+        "name": "app-dependents",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
         "name": "azapi",
         "type": "bool",
         "default": "false",
@@ -1504,6 +1530,19 @@
       },
       {
         "name": "allow-partial",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
+        "name": "app",
+        "type": "stringArray",
+        "default": "[]",
+        "persistent": true
+      },
+      {
+        "name": "app-dependents",
         "type": "bool",
         "default": "false",
         "no_opt_default": "true",
