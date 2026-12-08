@@ -538,5 +538,45 @@
       "rule": "error"
     }
   ],
+  "names": {
+    "pattern": "{workload}-{env}",
+    "presets": [
+      "azure-caf"
+    ],
+    "clouds": [
+      {
+        "cloud": "aws",
+        "imported": 2,
+        "judged": 1,
+        "not_judged": 1,
+        "convention_judged": 2,
+        "convention_not_judged": 0
+      }
+    ],
+    "invalid": [
+      {
+        "root": "aws/1/eu-west-2",
+        "address": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "id": "My_Logs",
+        "scope": "aws/1/eu-west-2",
+        "name": "My_Logs",
+        "reasons": [
+          "breaks the character rule: lowercase letters, numbers, periods and hyphens"
+        ]
+      }
+    ],
+    "off_convention": [
+      {
+        "root": "aws/1/eu-west-2",
+        "address": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "id": "My_Logs",
+        "scope": "aws/1/eu-west-2",
+        "name": "My_Logs",
+        "problem": "doesn't follow the convention {workload}-{env}"
+      }
+    ]
+  },
   "exit_code": 3
 }

@@ -1,6 +1,6 @@
 {
   "source": "checkout",
-  "commit": "068ec9b77d7b8a0021b20e67a0627b5089d2213e27d0c277db1ec390cf5cec6e",
+  "commit": "24e2694e6843febfe16b53c375125e7d9cb39b3738377c91436913490f3050e1",
   "files": {
     "contract.json": "a94d178df9a187435e9a4021610bd86001ef0d327b5081f99c129a40d399269c",
     "schemas/drift-decisions-v1.schema.json": "82d3fb696767718f9379359e44f719b9f4a9428995398224e300ae7901643582",
