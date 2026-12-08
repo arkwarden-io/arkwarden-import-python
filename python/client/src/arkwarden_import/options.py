@@ -395,6 +395,7 @@ class ExportOptions(TypedDict, total=False):
     repo_url: str
     request_id: str
     schema: str
+    selection: str
     started_at: str
     verbose: bool
 
@@ -1024,6 +1025,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "repo_url": ("repo-url", "string"),
         "request_id": ("request-id", "string"),
         "schema": ("schema", "string"),
+        "selection": ("selection", "string"),
         "started_at": ("started-at", "string"),
         "verbose": ("verbose", "bool"),
     },

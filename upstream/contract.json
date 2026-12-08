@@ -2117,6 +2117,12 @@
         "persistent": false
       },
       {
+        "name": "selection",
+        "type": "string",
+        "default": "",
+        "persistent": false
+      },
+      {
         "name": "started-at",
         "type": "string",
         "default": "",
