@@ -25,6 +25,12 @@
       "why": "a list is [] when empty, never null"
     },
     {
+      "file": "invalid/report-null-names-list.json",
+      "kind": "report",
+      "lenient_ok": false,
+      "why": "the lists of the names section are [] when empty, never null"
+    },
+    {
       "file": "invalid/report-other-version.json",
       "kind": "report",
       "lenient_ok": false,

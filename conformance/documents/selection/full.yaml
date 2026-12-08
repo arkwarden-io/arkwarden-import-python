@@ -59,3 +59,14 @@ resources:
   - type: aws_vpc
     id: vpc-1
     include: true
+naming:
+  preset:
+    - azure-caf
+  pattern: "{abbr}-{workload}-{env}-{region}-{instance}"
+  env:
+    - dev
+    - prod
+  regions:
+    uksouth: uks
+  exempt:
+    - azurerm_resource_group.legacy_*

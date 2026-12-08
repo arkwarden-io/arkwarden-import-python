@@ -191,6 +191,12 @@
         "persistent": true
       },
       {
+        "name": "match",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "merge-environments",
         "type": "bool",
         "default": "true",
@@ -535,6 +541,12 @@
         "persistent": true
       },
       {
+        "name": "match",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "merge-environments",
         "type": "bool",
         "default": "true",
@@ -824,6 +836,19 @@
         "persistent": true
       },
       {
+        "name": "app",
+        "type": "stringArray",
+        "default": "[]",
+        "persistent": true
+      },
+      {
+        "name": "app-dependents",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
         "name": "assume-role",
         "type": "string",
         "default": "arn:aws:iam::{account}:role/arkwarden-import-readonly",
@@ -958,6 +983,12 @@
         "name": "managed-state",
         "type": "stringSlice",
         "default": "[]",
+        "persistent": true
+      },
+      {
+        "name": "match",
+        "type": "string",
+        "default": "",
         "persistent": true
       },
       {
@@ -1173,6 +1204,19 @@
         "persistent": true
       },
       {
+        "name": "app",
+        "type": "stringArray",
+        "default": "[]",
+        "persistent": true
+      },
+      {
+        "name": "app-dependents",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
         "name": "azapi",
         "type": "bool",
         "default": "false",
@@ -1294,6 +1338,12 @@
       },
       {
         "name": "management-group",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
+        "name": "match",
         "type": "string",
         "default": "",
         "persistent": true
@@ -1486,6 +1536,19 @@
         "persistent": true
       },
       {
+        "name": "app",
+        "type": "stringArray",
+        "default": "[]",
+        "persistent": true
+      },
+      {
+        "name": "app-dependents",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
         "name": "beta",
         "type": "bool",
         "default": "false",
@@ -1609,6 +1672,12 @@
         "name": "managed-state",
         "type": "stringSlice",
         "default": "[]",
+        "persistent": true
+      },
+      {
+        "name": "match",
+        "type": "string",
+        "default": "",
         "persistent": true
       },
       {
@@ -2242,6 +2311,12 @@
         "persistent": true
       },
       {
+        "name": "match",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "merge-environments",
         "type": "bool",
         "default": "true",
@@ -2595,6 +2670,12 @@
         "persistent": true
       },
       {
+        "name": "match",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "merge-environments",
         "type": "bool",
         "default": "true",
@@ -2933,6 +3014,12 @@
         "persistent": true
       },
       {
+        "name": "match",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "merge-environments",
         "type": "bool",
         "default": "true",
@@ -3243,6 +3330,12 @@
         "name": "managed-state",
         "type": "stringSlice",
         "default": "[]",
+        "persistent": true
+      },
+      {
+        "name": "match",
+        "type": "string",
+        "default": "",
         "persistent": true
       },
       {
@@ -3565,9 +3658,29 @@
         "persistent": false
       },
       {
+        "name": "root",
+        "type": "stringArray",
+        "default": "[]",
+        "persistent": false
+      },
+      {
+        "name": "roots-digest",
+        "type": "string",
+        "default": "",
+        "persistent": false,
+        "hidden": true
+      },
+      {
         "name": "terraform-path",
         "type": "string",
         "default": "",
+        "persistent": false
+      },
+      {
+        "name": "untrusted-roots",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
         "persistent": false
       }
     ]

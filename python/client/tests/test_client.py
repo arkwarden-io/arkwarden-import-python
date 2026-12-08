@@ -344,3 +344,10 @@ def test_a_signal_to_the_command_reaches_the_binary(stub, signum, code):
     assert int(pidfile.read_text()) == proc.pid
     proc.send_signal(signum)
     assert proc.wait(timeout=10) == code
+
+
+def test_report_exposes_the_names_section(stub, document):
+    result = make(stub, **stub.env(stdout=document("report/full.json"))).report(out="infra")
+    names = result.report.names
+    assert names is not None and [c.cloud for c in names.clouds] == ["aws"]
+    assert [n.type for n in names.invalid] == ["aws_s3_bucket"] and len(names.off_convention) == 1
