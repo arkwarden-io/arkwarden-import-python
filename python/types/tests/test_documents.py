@@ -92,3 +92,36 @@ def test_the_conformance_documents_are_all_the_ones_there_are():
     kinds = {p.name for p in DOCUMENTS.iterdir()}
     assert kinds == set(KINDS) | {"invalid", "version"}
     assert CONFORMANCE.is_dir()
+
+
+def _access():
+    return json.loads((DOCUMENTS / "graph" / "access.json").read_text())
+
+
+def test_a_graph_reads_principal_nodes_and_access_edges():
+    graph = parse("graph", json.dumps(_access()))
+    assert any(n.kind == "principal" for n in graph.nodes)
+    assert any(e.kind == "can_read" and e.basis and e.confidence for e in graph.edges)
+
+
+def test_a_resource_node_needs_an_account_but_a_principal_does_not():
+    doc = _access()
+    assert all("account" not in n for n in doc["nodes"] if n["kind"] == "principal")
+    del next(n for n in doc["nodes"] if n["kind"] == "resource")["account"]
+    with pytest.raises(DocumentError):
+        validate("graph", json.dumps(doc))
+
+
+@pytest.mark.parametrize("missing", ["basis", "confidence"])
+def test_an_access_edge_says_why_it_exists_and_how_sure_the_producer_is(missing):
+    doc = _access()
+    del doc["edges"][0][missing]
+    with pytest.raises(DocumentError):
+        validate("graph", json.dumps(doc))
+
+
+def test_an_edge_kind_the_schema_does_not_list_is_refused():
+    doc = _access()
+    doc["edges"][0]["kind"] = "can_delete"
+    with pytest.raises(DocumentError):
+        validate("graph", json.dumps(doc))
