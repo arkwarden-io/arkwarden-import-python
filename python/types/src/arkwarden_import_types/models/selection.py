@@ -5,9 +5,10 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from typing_extensions import TypeAliasType
 
 
 class Defaults(BaseModel):
@@ -15,6 +16,51 @@ class Defaults(BaseModel):
         extra="ignore",
     )
     include: bool | None = None
+
+
+RegionsAdditionalProperty = TypeAliasType(
+    "RegionsAdditionalProperty", Annotated[str, Field(pattern="^[A-Za-z0-9]+$")]
+)
+
+
+class Naming(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    preset: (
+        Literal["azure-caf", "google-blueprint"]
+        | str
+        | list[Literal["azure-caf", "google-blueprint"] | str]
+        | None
+    ) = None
+    """
+    Asks that the vendor's abbreviation appear in a name, for each cloud's own resources: azure-caf (Microsoft's Cloud Adoption Framework) and google-blueprint (Google's enterprise foundations blueprint). AWS publishes no abbreviations. One preset or a list; a pattern takes its place.
+    """
+    pattern: Annotated[
+        str | None,
+        Field(
+            pattern="^(?:[^{}]|\\{(?:abbr|workload|env|region|instance)\\})*\\{(?:abbr|workload|env|region|instance)\\}(?:[^{}]|\\{(?:abbr|workload|env|region|instance)\\})*$"
+        ),
+    ] = None
+    """
+    The team's own convention, with the placeholders {abbr} (the vendor's abbreviation for the type; a pattern with it skips AWS types), {workload} (any word), {env} (one of env, or any word), {region} (the code regions gives the resource's location, or any code listed) and {instance} (digits). Where a name has no separators, the pattern's words run together also match.
+    """
+    env: (
+        list[Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9]+$")]]
+        | Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9]+$")]
+        | None
+    ) = None
+    """
+    The environment names {env} accepts; none accepts any word.
+    """
+    regions: dict[str, RegionsAdditionalProperty] | None = None
+    """
+    The short code {region} must have for a resource's location, by the location in lower case without spaces (uksouth, europe-west2).
+    """
+    exempt: str | list[str] | None = None
+    """
+    Resource addresses the convention, and the validity check, skip: exact, or a prefix ending in *. An entry is tried against the address, the address without instance keys, and the type and label alone.
+    """
 
 
 class Match(BaseModel):
@@ -104,3 +150,4 @@ class Selection(BaseModel):
     """
     The listed resources, each with its decision.
     """
+    naming: Naming | None = None

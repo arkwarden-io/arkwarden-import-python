@@ -37,6 +37,14 @@ class ModuleVersion(BaseModel):
     latest: str
 
 
+class MatchItem(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    aspect: Literal["required_version", "provider", "module", "layout", "labels"] | str
+    detail: str
+
+
 class UnusedModule(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
@@ -333,6 +341,71 @@ class Listing(BaseModel):
     complete_types: list[str] | None = None
 
 
+class NameCloud(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    cloud: Literal["azure", "google", "aws"] | str
+    imported: Annotated[int, Field(ge=0)]
+    """
+    Imported resources of the cloud's types.
+    """
+    judged: Annotated[int, Field(ge=0)]
+    """
+    Names checked against the vendor's rule for their type.
+    """
+    not_judged: Annotated[int, Field(ge=0)]
+    """
+    Names not checked: the vendor publishes no rule that can be checked for the type (an AWS resource named by its Name tag, a rule stated only in words), the plan didn't show the name, or the resource is exempt.
+    """
+    convention_judged: Annotated[int, Field(ge=0)]
+    """
+    Names checked against the team's convention; 0 without one.
+    """
+    convention_not_judged: Annotated[int, Field(ge=0)]
+    """
+    Names the convention couldn't judge: no abbreviation for {abbr} or the preset, a name the plan didn't show, an exempt resource, or a name too long for a convention; 0 without one.
+    """
+
+
+class InvalidName(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    root: str
+    address: str
+    type: str
+    id: str
+    scope: str | None = None
+    name: str
+    """
+    The cloud name, cut at 256 characters.
+    """
+    reasons: list[str]
+    """
+    Why the cloud would refuse it: its length, characters, or a prefix or suffix the vendor reserves.
+    """
+
+
+class OffConventionName(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    root: str
+    address: str
+    type: str
+    id: str
+    scope: str | None = None
+    name: str
+    """
+    The cloud name, cut at 256 characters.
+    """
+    problem: str
+    """
+    What the name should look like.
+    """
+
+
 class Finding(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
@@ -360,6 +433,15 @@ class StackMatch(BaseModel):
     id: str
     path: str | None = None
     address: str | None = None
+
+
+class Match(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    dir: str
+    matched: list[MatchItem] | None = None
+    unmatched: list[MatchItem] | None = None
 
 
 class Directory(BaseModel):
@@ -397,6 +479,26 @@ class Merge(BaseModel):
     unplanned: list[str] | None = None
     apart: list[MergedRoot] | None = None
     apart_reason: str | None = None
+
+
+class Names(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    pattern: str | None = None
+    """
+    The team's pattern, from the selection file's naming key, if it sets one; the convention counts and off_convention are about it.
+    """
+    presets: list[Literal["azure-caf", "google-blueprint"] | str] | None = None
+    """
+    The presets of the naming key, when it sets no pattern.
+    """
+    clouds: list[NameCloud]
+    """
+    For each cloud with imported azurerm_, google_ or aws_ resources.
+    """
+    invalid: list[InvalidName]
+    off_convention: list[OffConventionName]
 
 
 class StackResource(BaseModel):
@@ -462,6 +564,7 @@ class Report(BaseModel):
     provider: Provider
     modules: list[ModuleVersion] | None = None
     unused_modules: list[UnusedModule] | None = None
+    match: Match | None = None
     types: list[TypeCount]
     directories: list[Directory]
     skipped: list[Skipped] | None = None
@@ -485,4 +588,5 @@ class Report(BaseModel):
     """
     cloudformation_stacks: list[Stack] | None = None
     findings: list[Finding] | None = None
+    names: Names | None = None
     exit_code: Literal[0, 1, 2, 3, 130, 143] | int

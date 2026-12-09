@@ -23,6 +23,23 @@ class Node1(BaseModel):
         extra="ignore",
     )
     kind: Literal["resource"]
+    principal: (
+        Literal[
+            "account",
+            "role",
+            "user",
+            "group",
+            "service_account",
+            "domain",
+            "public",
+            "other",
+        ]
+        | str
+        | None
+    ) = None
+    """
+    What kind of principal a principal node is. An account is a whole cloud account or project as a principal (another AWS account a trust policy names); public is anyone, signed in or not.
+    """
     type: Annotated[str, Field(min_length=1)]
     id: Annotated[str, Field(min_length=1)]
     account: Annotated[str, Field(min_length=1)]
@@ -41,6 +58,23 @@ class Node2(BaseModel):
         extra="ignore",
     )
     kind: Literal["module"]
+    principal: (
+        Literal[
+            "account",
+            "role",
+            "user",
+            "group",
+            "service_account",
+            "domain",
+            "public",
+            "other",
+        ]
+        | str
+        | None
+    ) = None
+    """
+    What kind of principal a principal node is. An account is a whole cloud account or project as a principal (another AWS account a trust policy names); public is anyone, signed in or not.
+    """
     type: Annotated[str | None, Field(min_length=1)] = None
     id: Annotated[str | None, Field(min_length=1)] = None
     account: Annotated[str, Field(min_length=1)]
@@ -54,12 +88,97 @@ class Node2(BaseModel):
     parent: Annotated[int | None, Field(ge=0)] = None
 
 
+class Node3(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    kind: Literal["principal"]
+    principal: (
+        Literal[
+            "account",
+            "role",
+            "user",
+            "group",
+            "service_account",
+            "domain",
+            "public",
+            "other",
+        ]
+        | str
+    )
+    """
+    What kind of principal a principal node is. An account is a whole cloud account or project as a principal (another AWS account a trust policy names); public is anyone, signed in or not.
+    """
+    type: Annotated[str | None, Field(min_length=1)] = None
+    id: Annotated[str | None, Field(min_length=1)] = None
+    account: Annotated[str | None, Field(min_length=1)] = None
+    region: Annotated[str | None, Field(min_length=1)] = None
+    environment: Annotated[str | None, Field(min_length=1)] = None
+    address: Annotated[str | None, Field(min_length=1)] = None
+    root: Annotated[str | None, Field(min_length=1)] = None
+    module_address: Annotated[str | None, Field(min_length=1)] = None
+    source: Annotated[str | None, Field(min_length=1)] = None
+    version: Annotated[str | None, Field(min_length=1)] = None
+    parent: Annotated[int | None, Field(ge=0)] = None
+
+
 class Edge(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
     )
     from_: Annotated[int, Field(alias="from", ge=0)]
     to: Annotated[int, Field(ge=0)]
+    kind: Literal["reference", "can_assume", "can_read", "can_write"] | str | None = (
+        None
+    )
+    """
+    What the edge says. Left out, it is a reference in the configuration. can_assume, can_read and can_write run from the principal (or the resource acting as one) to what it may assume, read or write.
+    """
+    basis: (
+        Literal[
+            "trust_policy",
+            "trust_policy_cross_account",
+            "trust_policy_account",
+            "trust_policy_condition",
+            "trust_policy_deny",
+            "trust_policy_wildcard",
+            "iam_lens",
+            "iam_lens_condition",
+            "iam_lens_public",
+            "iam_lens_public_condition",
+            "iam_lens_cross_account",
+            "iam_lens_unknown_account",
+            "iam_lens_account",
+            "iam_lens_partial",
+            "gcp_iam_binding",
+            "gcp_iam_binding_inherited",
+            "gcp_iam_token",
+            "gcp_iam_token_inherited",
+            "gcp_iam_act_as",
+            "gcp_iam_act_as_inherited",
+            "gcp_iam_condition",
+            "gcp_iam_public",
+            "gcp_iam_group",
+            "gcp_iam_deny",
+            "azure_rbac_assignment",
+            "azure_rbac_inherited",
+            "azure_rbac_assign_identity",
+            "azure_rbac_assign_identity_inherited",
+            "azure_rbac_condition",
+            "azure_rbac_group",
+            "azure_rbac_deny",
+            "azure_rbac_wildcard",
+        ]
+        | str
+        | None
+    ) = None
+    """
+    Why an access edge exists, as the producer's code for the policy, binding or assignment behind it.
+    """
+    confidence: Literal["observed", "computed", "inferred"] | str | None = None
+    """
+    How an access edge was learned: observed in a source, computed from read data, or inferred.
+    """
 
 
 class Redaction(BaseModel):
@@ -85,6 +204,6 @@ class Graph(BaseModel):
     ]
     tool: Component
     cloud: Literal["aws", "azure", "google"] | str
-    nodes: list[Node1 | Node2]
+    nodes: list[Node1 | Node2 | Node3]
     edges: list[Edge]
     redaction: Redaction

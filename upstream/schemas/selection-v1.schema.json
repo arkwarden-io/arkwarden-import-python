@@ -25,9 +25,48 @@
       "description": "The listed resources, each with its decision.",
       "type": "array",
       "items": {"$ref": "#/$defs/resource"}
-    }
+    },
+    "naming": {"$ref": "#/$defs/naming"}
   },
   "$defs": {
+    "naming": {
+      "description": "The team's naming convention. It decides nothing about what is imported, and nothing is renamed: the import report lists the imported resources whose cloud name the vendor's published rule would refuse today (always), and, with a preset or a pattern, those whose name is off the convention. Same shape as the naming block of ArkWarden Refactor's configuration.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "preset": {
+          "description": "Asks that the vendor's abbreviation appear in a name, for each cloud's own resources: azure-caf (Microsoft's Cloud Adoption Framework) and google-blueprint (Google's enterprise foundations blueprint). AWS publishes no abbreviations. One preset or a list; a pattern takes its place.",
+          "oneOf": [
+            {"enum": ["azure-caf", "google-blueprint"]},
+            {"type": "array", "items": {"enum": ["azure-caf", "google-blueprint"]}}
+          ]
+        },
+        "pattern": {
+          "description": "The team's own convention, with the placeholders {abbr} (the vendor's abbreviation for the type; a pattern with it skips AWS types), {workload} (any word), {env} (one of env, or any word), {region} (the code regions gives the resource's location, or any code listed) and {instance} (digits). Where a name has no separators, the pattern's words run together also match.",
+          "type": "string",
+          "pattern": "^(?:[^{}]|\\{(?:abbr|workload|env|region|instance)\\})*\\{(?:abbr|workload|env|region|instance)\\}(?:[^{}]|\\{(?:abbr|workload|env|region|instance)\\})*$"
+        },
+        "env": {
+          "description": "The environment names {env} accepts; none accepts any word.",
+          "oneOf": [
+            {"type": "string", "pattern": "^[A-Za-z0-9]+$"},
+            {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z0-9]+$"}}
+          ]
+        },
+        "regions": {
+          "description": "The short code {region} must have for a resource's location, by the location in lower case without spaces (uksouth, europe-west2).",
+          "type": "object",
+          "additionalProperties": {"type": "string", "pattern": "^[A-Za-z0-9]+$"}
+        },
+        "exempt": {
+          "description": "Resource addresses the convention, and the validity check, skip: exact, or a prefix ending in *. An entry is tried against the address, the address without instance keys, and the type and label alone.",
+          "oneOf": [
+            {"type": "string"},
+            {"type": "array", "items": {"type": "string"}}
+          ]
+        }
+      }
+    },
     "patterns": {
       "description": "Glob patterns, in which * matches any text: one string or a list of them.",
       "oneOf": [

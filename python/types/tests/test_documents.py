@@ -92,3 +92,35 @@ def test_the_conformance_documents_are_all_the_ones_there_are():
     kinds = {p.name for p in DOCUMENTS.iterdir()}
     assert kinds == set(KINDS) | {"invalid", "version"}
     assert CONFORMANCE.is_dir()
+
+
+def test_the_report_carries_the_names_section():
+    report = parse("report", (DOCUMENTS / "report" / "full.json").read_text())
+    names = report.names
+    assert names is not None and names.pattern == "{workload}-{env}" and names.presets == ["azure-caf"]
+    cloud = names.clouds[0]
+    assert (cloud.cloud, cloud.imported, cloud.judged, cloud.not_judged) == ("aws", 2, 1, 1)
+    assert (cloud.convention_judged, cloud.convention_not_judged) == (2, 0)
+    assert names.invalid[0].reasons and names.invalid[0].address == "aws_s3_bucket.logs"
+    assert names.off_convention[0].problem.startswith("doesn't follow the convention")
+
+
+def test_a_report_without_names_reads_as_none():
+    assert parse("report", (DOCUMENTS / "report" / "empty.json").read_text()).names is None
+
+
+def test_the_selection_carries_the_naming_block():
+    selection = parse("selection", (DOCUMENTS / "selection" / "full.yaml").read_text())
+    naming = selection.naming
+    assert naming is not None and naming.pattern == "{abbr}-{workload}-{env}-{region}-{instance}"
+    assert naming.preset == ["azure-caf"] and naming.env == ["dev", "prod"]
+    assert naming.regions == {"uksouth": "uks"} and naming.exempt == ["azurerm_resource_group.legacy_*"]
+
+
+def test_a_null_list_in_the_names_section_is_rejected_even_when_reading():
+    text = (DOCUMENTS / "invalid" / "report-null-names-list.json").read_text()
+    with pytest.raises(DocumentError) as strict:
+        validate("report", text)
+    assert any("names" in line for line in strict.value.errors)
+    with pytest.raises(DocumentError):
+        parse("report", text)
