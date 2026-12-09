@@ -10,6 +10,19 @@
     "version_flag": true,
     "flags": [
       {
+        "name": "lift-hashicorp-hold",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
+        "name": "min-release-age",
+        "type": "duration",
+        "default": "168h0m0s",
+        "persistent": true
+      },
+      {
         "name": "verbose",
         "type": "bool",
         "default": "false",
@@ -2114,6 +2127,12 @@
         "name": "schema",
         "type": "string",
         "default": "inventory",
+        "persistent": false
+      },
+      {
+        "name": "selection",
+        "type": "string",
+        "default": "",
         "persistent": false
       },
       {
