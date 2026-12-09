@@ -48,6 +48,22 @@ def test_a_slice_item_with_a_comma_is_quoted_as_the_flag_reads_it():
     assert build_argv("import aws", {"id": ["a,b"]}) == ["import", "aws", "--id=a,b"]
 
 
+def test_the_match_with_dependencies_and_app_options_of_the_importer_are_flags():
+    assert build_argv("import aws", {"match": "tag:app=web", "with_dependencies": True}) == [
+        "import",
+        "aws",
+        "--match=tag:app=web",
+        "--with-dependencies=true",
+    ]
+    assert build_argv("discover aws", {"app": ["web", "api"], "app_dependents": True}) == [
+        "discover",
+        "aws",
+        "--app=web",
+        "--app=api",
+        "--app-dependents=true",
+    ]
+
+
 def test_a_misspelt_or_missing_option_is_a_type_error():
     with pytest.raises(TypeError, match="no option 'regionz'"):
         build_argv("import aws", {"regionz": ["x"]})

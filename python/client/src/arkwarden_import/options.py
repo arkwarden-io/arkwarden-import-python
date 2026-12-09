@@ -62,11 +62,13 @@ class AwsOptions(TypedDict, total=False):
     include_owned: bool
     incremental: bool
     layout: str
+    lift_hashicorp_hold: bool
     list_parallel: int
     list_timeout: str
     managed_state: list[str]
     match: str
     merge_environments: bool
+    min_release_age: str
     modules: str
     organization: bool
     out: str
@@ -119,12 +121,14 @@ class AzureOptions(TypedDict, total=False):
     include_owned: bool
     incremental: bool
     layout: str
+    lift_hashicorp_hold: bool
     list_parallel: int
     list_timeout: str
     managed_state: list[str]
     management_group: str
     match: str
     merge_environments: bool
+    min_release_age: str
     modules: str
     out: str
     owner_keys: list[str]
@@ -155,6 +159,8 @@ class BootstrapOptions(TypedDict, total=False):
     """The flags of `arkwarden-import bootstrap`."""
 
     config: str
+    lift_hashicorp_hold: bool
+    min_release_age: str
     out: str
     verbose: bool
 
@@ -163,6 +169,8 @@ class CfnConvertOptions(TypedDict, total=False):
     """The flags of `arkwarden-import cfn convert`."""
 
     allow_partial: bool
+    lift_hashicorp_hold: bool
+    min_release_age: str
     out: str
     prevent_destroy: bool
     stack_name: str
@@ -197,11 +205,13 @@ class DiscoverAwsOptions(TypedDict, total=False):
     include_owned: bool
     incremental: bool
     layout: str
+    lift_hashicorp_hold: bool
     list_parallel: int
     list_timeout: str
     managed_state: list[str]
     match: str
     merge_environments: bool
+    min_release_age: str
     modules: str
     organization: bool
     out: str
@@ -257,12 +267,14 @@ class DiscoverAzureOptions(TypedDict, total=False):
     include_owned: bool
     incremental: bool
     layout: str
+    lift_hashicorp_hold: bool
     list_parallel: int
     list_timeout: str
     managed_state: list[str]
     management_group: str
     match: str
     merge_environments: bool
+    min_release_age: str
     modules: str
     out: str
     owner_keys: list[str]
@@ -315,11 +327,13 @@ class DiscoverGoogleOptions(TypedDict, total=False):
     include_owned: bool
     incremental: bool
     layout: str
+    lift_hashicorp_hold: bool
     list_parallel: int
     list_timeout: str
     managed_state: list[str]
     match: str
     merge_environments: bool
+    min_release_age: str
     modules: str
     organization: str
     out: str
@@ -364,6 +378,8 @@ class DriftOptions(TypedDict, total=False):
     format: str
     keep: str
     last_change: bool
+    lift_hashicorp_hold: bool
+    min_release_age: str
     out: str
     parallel: int
     root: list[str]
@@ -387,8 +403,10 @@ class ExportOptions(TypedDict, total=False):
     finished_at: str
     hash_ids: bool
     hash_key_file: str
+    lift_hashicorp_hold: bool
     mcp_client: str
     mcp_elicited: bool
+    min_release_age: str
     out: str
     out_file: str
     print_schema: bool
@@ -405,6 +423,8 @@ class FoldOptions(TypedDict, total=False):
 
     dry_run: bool
     json: bool
+    lift_hashicorp_hold: bool
+    min_release_age: str
     only: list[str]
     verbose: bool
 
@@ -432,11 +452,13 @@ class GoogleOptions(TypedDict, total=False):
     include_owned: bool
     incremental: bool
     layout: str
+    lift_hashicorp_hold: bool
     list_parallel: int
     list_timeout: str
     managed_state: list[str]
     match: str
     merge_environments: bool
+    min_release_age: str
     modules: str
     organization: str
     out: str
@@ -490,11 +512,13 @@ class ImportAwsOptions(TypedDict, total=False):
     include_owned: bool
     incremental: bool
     layout: str
+    lift_hashicorp_hold: bool
     list_parallel: int
     list_timeout: str
     managed_state: list[str]
     match: str
     merge_environments: bool
+    min_release_age: str
     modules: str
     organization: bool
     out: str
@@ -547,12 +571,14 @@ class ImportAzureOptions(TypedDict, total=False):
     include_owned: bool
     incremental: bool
     layout: str
+    lift_hashicorp_hold: bool
     list_parallel: int
     list_timeout: str
     managed_state: list[str]
     management_group: str
     match: str
     merge_environments: bool
+    min_release_age: str
     modules: str
     out: str
     owner_keys: list[str]
@@ -602,11 +628,13 @@ class ImportGoogleOptions(TypedDict, total=False):
     include_owned: bool
     incremental: bool
     layout: str
+    lift_hashicorp_hold: bool
     list_parallel: int
     list_timeout: str
     managed_state: list[str]
     match: str
     merge_environments: bool
+    min_release_age: str
     modules: str
     organization: str
     out: str
@@ -637,6 +665,8 @@ class ImportGoogleOptions(TypedDict, total=False):
 class McpOptions(TypedDict, total=False):
     """The flags of `arkwarden-import mcp`."""
 
+    lift_hashicorp_hold: bool
+    min_release_age: str
     root: str
     verbose: bool
 
@@ -644,6 +674,8 @@ class McpOptions(TypedDict, total=False):
 class PickOptions(TypedDict, total=False):
     """The flags of `arkwarden-import pick`."""
 
+    lift_hashicorp_hold: bool
+    min_release_age: str
     owner_keys: list[str]
     selection: str
     verbose: bool
@@ -653,6 +685,8 @@ class ReportOptions(TypedDict, total=False):
     """The flags of `arkwarden-import report`."""
 
     format: str
+    lift_hashicorp_hold: bool
+    min_release_age: str
     out: str
     verbose: bool
 
@@ -660,6 +694,8 @@ class ReportOptions(TypedDict, total=False):
 class ServicesOptions(TypedDict, total=False):
     """The flags of `arkwarden-import services`."""
 
+    lift_hashicorp_hold: bool
+    min_release_age: str
     verbose: bool
 
 
@@ -674,6 +710,8 @@ class VerifyOptions(TypedDict, total=False):
     environment: list[str]
     force_unlock: bool
     format: str
+    lift_hashicorp_hold: bool
+    min_release_age: str
     out: str
     parallel: int
     policy: list[str]
@@ -687,6 +725,8 @@ class VersionOptions(TypedDict, total=False):
     """The flags of `arkwarden-import version`."""
 
     format: str
+    lift_hashicorp_hold: bool
+    min_release_age: str
     verbose: bool
 
 
@@ -716,11 +756,13 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
         "layout": ("layout", "string"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "list_parallel": ("list-parallel", "int"),
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
         "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "modules": ("modules", "string"),
         "organization": ("organization", "bool"),
         "out": ("out", "string"),
@@ -770,12 +812,14 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
         "layout": ("layout", "string"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "list_parallel": ("list-parallel", "int"),
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
         "management_group": ("management-group", "string"),
         "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "modules": ("modules", "string"),
         "out": ("out", "string"),
         "owner_keys": ("owner-keys", "stringSlice"),
@@ -803,11 +847,15 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
     },
     "bootstrap": {
         "config": ("config", "string"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "out": ("out", "string"),
         "verbose": ("verbose", "bool"),
     },
     "cfn convert": {
         "allow_partial": ("allow-partial", "bool"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "out": ("out", "string"),
         "prevent_destroy": ("prevent-destroy", "bool"),
         "stack_name": ("stack-name", "string"),
@@ -839,11 +887,13 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
         "layout": ("layout", "string"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "list_parallel": ("list-parallel", "int"),
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
         "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "modules": ("modules", "string"),
         "organization": ("organization", "bool"),
         "out": ("out", "string"),
@@ -896,12 +946,14 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
         "layout": ("layout", "string"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "list_parallel": ("list-parallel", "int"),
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
         "management_group": ("management-group", "string"),
         "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "modules": ("modules", "string"),
         "out": ("out", "string"),
         "owner_keys": ("owner-keys", "stringSlice"),
@@ -951,11 +1003,13 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
         "layout": ("layout", "string"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "list_parallel": ("list-parallel", "int"),
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
         "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "modules": ("modules", "string"),
         "organization": ("organization", "string"),
         "out": ("out", "string"),
@@ -997,6 +1051,8 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "format": ("format", "string"),
         "keep": ("keep", "rule"),
         "last_change": ("last-change", "bool"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "out": ("out", "string"),
         "parallel": ("parallel", "int"),
         "root": ("root", "stringArray"),
@@ -1017,8 +1073,10 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "finished_at": ("finished-at", "string"),
         "hash_ids": ("hash-ids", "bool"),
         "hash_key_file": ("hash-key-file", "string"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "mcp_client": ("mcp-client", "string"),
         "mcp_elicited": ("mcp-elicited", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "out": ("out", "string"),
         "out_file": ("out-file", "string"),
         "print_schema": ("print-schema", "bool"),
@@ -1032,6 +1090,8 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
     "fold": {
         "dry_run": ("dry-run", "bool"),
         "json": ("json", "bool"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "only": ("only", "stringSlice"),
         "verbose": ("verbose", "bool"),
     },
@@ -1056,11 +1116,13 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
         "layout": ("layout", "string"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "list_parallel": ("list-parallel", "int"),
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
         "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "modules": ("modules", "string"),
         "organization": ("organization", "string"),
         "out": ("out", "string"),
@@ -1111,11 +1173,13 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
         "layout": ("layout", "string"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "list_parallel": ("list-parallel", "int"),
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
         "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "modules": ("modules", "string"),
         "organization": ("organization", "bool"),
         "out": ("out", "string"),
@@ -1165,12 +1229,14 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
         "layout": ("layout", "string"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "list_parallel": ("list-parallel", "int"),
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
         "management_group": ("management-group", "string"),
         "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "modules": ("modules", "string"),
         "out": ("out", "string"),
         "owner_keys": ("owner-keys", "stringSlice"),
@@ -1217,11 +1283,13 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
         "layout": ("layout", "string"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "list_parallel": ("list-parallel", "int"),
         "list_timeout": ("list-timeout", "duration"),
         "managed_state": ("managed-state", "stringSlice"),
         "match": ("match", "string"),
         "merge_environments": ("merge-environments", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "modules": ("modules", "string"),
         "organization": ("organization", "string"),
         "out": ("out", "string"),
@@ -1249,20 +1317,28 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "with_dependencies": ("with-dependencies", "bool"),
     },
     "mcp": {
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "root": ("root", "string"),
         "verbose": ("verbose", "bool"),
     },
     "pick": {
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "owner_keys": ("owner-keys", "stringSlice"),
         "selection": ("selection", "string"),
         "verbose": ("verbose", "bool"),
     },
     "report": {
         "format": ("format", "string"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "out": ("out", "string"),
         "verbose": ("verbose", "bool"),
     },
     "services": {
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "verbose": ("verbose", "bool"),
     },
     "verify": {
@@ -1274,6 +1350,8 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "environment": ("environment", "stringSlice"),
         "force_unlock": ("force-unlock", "bool"),
         "format": ("format", "string"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "out": ("out", "string"),
         "parallel": ("parallel", "int"),
         "policy": ("policy", "stringSlice"),
@@ -1284,6 +1362,8 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
     },
     "version": {
         "format": ("format", "string"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
         "verbose": ("verbose", "bool"),
     },
 }
