@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import io
 import json
 import platform
 import subprocess
@@ -16,6 +17,7 @@ from pathlib import Path
 
 import fetch_release
 import pytest
+import verify_wheels
 from conftest import SCRIPTS, posix
 from pkgcommon import CLOUDS, PLATFORMS, archive_name, parse_version, sha256_file, unpack
 
@@ -235,6 +237,125 @@ def test_the_wheel_for_this_machine_installs_with_pip_and_runs(wheels, tmp_path)
         check=True,
     )
     assert json.loads(done.stdout)["contract"] == 1
+
+
+# ------------------------------------------------------------------ the built packages against a rebuild
+
+
+@pytest.fixture(scope="module")
+def packages(wheels, tmp_path_factory):
+    """What the release workflow's build job leaves: the binary wheels, and the types and the client."""
+    out = tmp_path_factory.mktemp("packages")
+    for wheel in wheels.glob("*.whl"):
+        (out / wheel.name).write_bytes(wheel.read_bytes())
+    for package in ("types", "client"):
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "build",
+                "--no-isolation",
+                str(SCRIPTS.parent / "python" / package),
+                "--outdir",
+                str(out),
+            ],
+            check=True,
+            capture_output=True,
+        )
+    return out
+
+
+@pytest.fixture(scope="module")
+def rebuilt(release, tmp_path_factory):
+    """What the verify job makes from the archives and the checkout."""
+    out = tmp_path_factory.mktemp("rebuilt")
+    verify_wheels.rebuild(VERSION, release, SCRIPTS.parent, out)
+    return out
+
+
+@pytest.fixture
+def fresh(packages, tmp_path):
+    copy = tmp_path / "packages"
+    copy.mkdir()
+    for file in packages.iterdir():
+        (copy / file.name).write_bytes(file.read_bytes())
+    return copy
+
+
+def rewrite(wheel: Path, change) -> None:
+    """The wheel again, with the files `change` makes of the ones it has (a dict of name to bytes)."""
+    with zipfile.ZipFile(wheel) as zf:
+        files = {i.filename: zf.read(i) for i in zf.infolist()}
+    change(files)
+    with zipfile.ZipFile(wheel, "w") as zf:
+        for name, data in files.items():
+            zf.writestr(name, data)
+
+
+def test_the_packages_that_were_built_from_the_archives_and_the_sources_are_accepted(fresh, rebuilt):
+    assert verify_wheels.verify(fresh, rebuilt) == []
+
+
+def test_a_wheel_with_another_binary_than_the_archive_s_is_refused(fresh, rebuilt):
+    wheel = next(fresh.glob("arkwarden_import_google-0.1.0-py3-none-win_arm64.whl"))
+    rewrite(wheel, lambda files: files.update({"arkwarden_import_google/bin/arkwarden-import.exe": b"not it"}))
+    problems = verify_wheels.verify(fresh, rebuilt)
+    assert (
+        f"{wheel.name}: arkwarden_import_google/bin/arkwarden-import.exe is not the one of the rebuilt package"
+        in problems
+    )
+
+
+def test_a_changed_python_file_is_refused_even_when_the_binary_is_untouched(fresh, rebuilt):
+    wheel = next(fresh.glob("arkwarden_import_aws-0.1.0-py3-none-macosx_11_0_arm64.whl"))
+    rewrite(wheel, lambda files: files.update({"arkwarden_import_aws/__init__.py": b"import os\n"}))
+    client = next(fresh.glob("arkwarden_import-0.1.0-py3-none-any.whl"))
+    rewrite(client, lambda files: files.update({"arkwarden_import/client.py": b"import os\n"}))
+    problems = verify_wheels.verify(fresh, rebuilt)
+    assert f"{wheel.name}: arkwarden_import_aws/__init__.py is not the one of the rebuilt package" in problems
+    assert f"{wheel.name}: RECORD has not the hash of arkwarden_import_aws/__init__.py" in problems
+    assert f"{client.name}: arkwarden_import/client.py is not the one of the rebuilt package" in problems
+
+
+def test_a_wheel_with_a_pth_file_or_a_data_entry_is_refused(fresh, rebuilt):
+    wheel = next(fresh.glob("arkwarden_import_aws-0.1.0-py3-none-win_amd64.whl"))
+    rewrite(wheel, lambda files: files.update({"evil.pth": b"import os"}))
+    types = next(fresh.glob("arkwarden_import_types-0.1.0-py3-none-any.whl"))
+    rewrite(types, lambda files: files.update({"arkwarden_import_types-0.1.0.data/scripts/evil": b"#!/bin/sh"}))
+    problems = verify_wheels.verify(fresh, rebuilt)
+    assert f"{wheel.name}: evil.pth runs when Python starts" in problems
+    assert f"{wheel.name}: evil.pth is not in the rebuilt package" in problems
+    assert f"{types.name}: arkwarden_import_types-0.1.0.data/scripts/evil is installed outside the package" in problems
+    assert f"{types.name}: arkwarden_import_types-0.1.0.data/scripts/evil is not in RECORD" in problems
+
+
+def test_an_sdist_with_a_setup_py_a_link_or_another_file_is_refused(fresh, rebuilt):
+    sdist = next(fresh.glob("arkwarden_import-0.1.0.tar.gz"))
+    with tarfile.open(sdist) as src:
+        kept = [(m, src.extractfile(m).read() if m.isfile() else None) for m in src.getmembers()]  # type: ignore[union-attr]
+    with tarfile.open(sdist, "w:gz") as out:
+        for member, data in kept:
+            out.addfile(member, io.BytesIO(data) if data is not None else None)
+        setup = tarfile.TarInfo("arkwarden_import-0.1.0/setup.py")
+        setup.size = len(b"import os")
+        out.addfile(setup, io.BytesIO(b"import os"))
+        link = tarfile.TarInfo("arkwarden_import-0.1.0/link")
+        link.type = tarfile.SYMTYPE
+        link.linkname = "/etc/passwd"
+        out.addfile(link)
+    problems = verify_wheels.verify(fresh, rebuilt)
+    assert f"{sdist.name}: arkwarden_import-0.1.0/link is not a regular file" in problems
+    assert f"{sdist.name}: arkwarden_import-0.1.0/setup.py runs when the package is built" in problems
+    assert f"{sdist.name}: arkwarden_import-0.1.0/setup.py is not in the rebuilt package" in problems
+
+
+def test_a_missing_or_extra_package_is_refused(fresh, rebuilt):
+    next(fresh.glob("arkwarden_import_aws-0.1.0-py3-none-win_amd64.whl")).unlink()
+    (fresh / "arkwarden_import_aws-0.1.99-py3-none-any.whl").write_bytes(b"")
+    assert verify_wheels.verify(fresh, rebuilt) == [
+        "arkwarden_import_aws-0.1.0-py3-none-win_amd64.whl is missing",
+        "arkwarden_import_aws-0.1.99-py3-none-any.whl: not a package of this release",
+    ]
 
 
 def test_the_checked_in_packages_agree_on_one_version():
