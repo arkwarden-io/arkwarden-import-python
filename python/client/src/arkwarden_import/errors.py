@@ -12,15 +12,15 @@ from collections.abc import Sequence
 from typing import Any
 
 
-class ArkwardenImportError(Exception):
+class ArkWardenImportError(Exception):
     """Every error of this package is one."""
 
 
-class BinaryNotFound(ArkwardenImportError):
+class BinaryNotFound(ArkWardenImportError):
     """There is no arkwarden-import binary to run."""
 
 
-class UnsupportedContract(ArkwardenImportError):
+class UnsupportedContract(ArkWardenImportError):
     """The binary speaks another version of the contract than this client does."""
 
     def __init__(self, binary: str, found: object, supported: Sequence[int]) -> None:
@@ -33,7 +33,7 @@ class UnsupportedContract(ArkwardenImportError):
         )
 
 
-class CommandFailed(ArkwardenImportError):
+class CommandFailed(ArkWardenImportError):
     """A command ended in a way that is not one of its results."""
 
     def __init__(self, message: str, *, argv: Sequence[str], exit_code: int, stdout: str, stderr: str) -> None:

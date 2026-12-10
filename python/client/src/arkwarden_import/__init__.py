@@ -29,7 +29,7 @@ from .clients import (
     GoogleClient,
 )
 from .errors import (
-    ArkwardenImportError,
+    ArkWardenImportError,
     BinaryNotFound,
     CommandFailed,
     CouldNotRun,
@@ -53,7 +53,7 @@ __version__ = "0.1.0"
 __all__ = [
     "BINARY_ENV",
     "SUPPORTED_CONTRACTS",
-    "ArkwardenImportError",
+    "ArkWardenImportError",
     "AsyncAwsClient",
     "AsyncAzureClient",
     "AsyncBaseClient",
