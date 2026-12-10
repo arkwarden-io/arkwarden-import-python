@@ -10,7 +10,7 @@ import inspect
 import os
 import subprocess
 import threading
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -62,6 +62,7 @@ def run_sync(
     assert proc.stdout is not None and proc.stderr is not None
     out_chunks: list[bytes] = []
     err_lines: list[bytes] = []
+    callback_errors: list[Exception] = []
 
     def read_stdout() -> None:
         assert proc.stdout is not None
@@ -71,8 +72,14 @@ def run_sync(
         assert proc.stderr is not None
         for line in proc.stderr:
             err_lines.append(line)
-            if on_stderr is not None:
-                on_stderr(_decode(line).rstrip("\r\n"))
+            if on_stderr is not None and not callback_errors:
+                try:
+                    on_stderr(_decode(line).rstrip("\r\n"))
+                except Exception as err:
+                    # Keep reading, so the command never blocks on a full pipe while it stops,
+                    # and stop it: the error is raised below, as the async client does.
+                    callback_errors.append(err)
+                    _stop_soon(proc)
 
     readers = [threading.Thread(target=read_stdout, daemon=True), threading.Thread(target=pump, daemon=True)]
     for reader in readers:
@@ -85,6 +92,8 @@ def run_sync(
     finally:
         for reader in readers:
             reader.join(timeout=GRACE)
+    if callback_errors:
+        raise callback_errors[0]
     return Raw(proc.returncode, _decode(b"".join(out_chunks)), _decode(b"".join(err_lines)))
 
 
@@ -99,6 +108,20 @@ def _stop_sync(proc: subprocess.Popen[bytes]) -> None:
     except subprocess.TimeoutExpired:
         proc.kill()
         proc.wait()
+
+
+def _stop_soon(proc: subprocess.Popen[bytes]) -> None:
+    """Like _stop_sync, but without waiting: for the thread that must go on reading the command's output."""
+    with contextlib.suppress(ProcessLookupError, OSError):
+        proc.terminate()
+
+    def kill() -> None:
+        with contextlib.suppress(ProcessLookupError, OSError):
+            proc.kill()  # does nothing if the command has ended by now
+
+    killer = threading.Timer(GRACE, kill)
+    killer.daemon = True
+    killer.start()
 
 
 async def run_async(
@@ -126,9 +149,21 @@ async def run_async(
     assert proc.stdout is not None and proc.stderr is not None
     err_lines: list[bytes] = []
 
-    async def pump() -> None:
+    async def lines() -> AsyncIterator[bytes]:
+        # Not `async for line in proc.stderr`: that refuses a line over the stream's limit (64 KiB),
+        # and a long diagnostic must not end the run. The sync client has no such limit either.
         assert proc.stderr is not None
-        async for line in proc.stderr:
+        pending = b""
+        while chunk := await proc.stderr.read(1 << 16):
+            pending += chunk
+            *complete, pending = pending.split(b"\n")
+            for line in complete:
+                yield line + b"\n"
+        if pending:
+            yield pending
+
+    async def pump() -> None:
+        async for line in lines():
             err_lines.append(line)
             if on_stderr is not None:
                 result = on_stderr(_decode(line).rstrip("\r\n"))
