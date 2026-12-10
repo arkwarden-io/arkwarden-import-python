@@ -38,6 +38,8 @@ arkwarden-import = "arkwarden_import.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/arkwarden-io/arkwarden-import-python"
+Documentation = "https://arkwarden-io.github.io/arkwarden-import/"
+Issues = "https://github.com/arkwarden-io/arkwarden-import-python/issues"
 Source = "https://github.com/arkwarden-io/arkwarden-import-python/tree/main/python/client"
 
 [tool.hatch.build.targets.wheel]

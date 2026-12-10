@@ -27,6 +27,8 @@ from pathlib import Path
 from pkgcommon import (
     BINARY,
     CLOUDS,
+    DOCS_URL,
+    ISSUES_URL,
     LICENSE_EXPRESSION,
     LICENSE_FILES,
     PACKAGES_URL,
@@ -77,6 +79,8 @@ def metadata(cloud: str, version: Version, readme: str) -> str:
         f"Version: {version.pypi}",
         f"Summary: The ArkWarden Import {cloud} binary, unchanged from the release, for pip",
         f"Project-URL: Homepage, {PACKAGES_URL}",
+        f"Project-URL: Documentation, {DOCS_URL}",
+        f"Project-URL: Issues, {ISSUES_URL}",
         f"Project-URL: Source, {SOURCE_URL}/tree/{version.tag}",
         f"License-Expression: {LICENSE_EXPRESSION}",
         *(f"License-File: {name}" for name in LICENSE_FILES),
