@@ -45,6 +45,17 @@ class MatchItem(BaseModel):
     detail: str
 
 
+class PolicyFinding(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    resource: str
+    rule: str
+    level: Literal["deny", "warn"] | str
+    message: str
+    stage: Literal["inventory"]
+
+
 class UnusedModule(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
@@ -444,6 +455,27 @@ class Match(BaseModel):
     unmatched: list[MatchItem] | None = None
 
 
+class Policy(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    fail_on: Literal["failure", "warning", "never"] | str
+    """
+    --policy-fail-on.
+    """
+    stopped: bool
+    """
+    The findings reached fail_on: the import exited with 6 before it read anything from the cloud or generated anything.
+    """
+    digest: str
+    engine: str
+    selected: Annotated[int, Field(ge=0)]
+    breaking: Annotated[int, Field(ge=0)]
+    failures: Annotated[int, Field(ge=0)]
+    warnings: Annotated[int, Field(ge=0)]
+    findings: list[PolicyFinding]
+
+
 class Directory(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
@@ -565,6 +597,7 @@ class Report(BaseModel):
     modules: list[ModuleVersion] | None = None
     unused_modules: list[UnusedModule] | None = None
     match: Match | None = None
+    policy: Policy | None = None
     types: list[TypeCount]
     directories: list[Directory]
     skipped: list[Skipped] | None = None
@@ -589,4 +622,4 @@ class Report(BaseModel):
     cloudformation_stacks: list[Stack] | None = None
     findings: list[Finding] | None = None
     names: Names | None = None
-    exit_code: Literal[0, 1, 2, 3, 130, 143] | int
+    exit_code: Literal[0, 1, 2, 3, 6, 130, 143] | int

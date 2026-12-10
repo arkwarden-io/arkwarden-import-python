@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://arkwarden-io.github.io/arkwarden-import/schemas/ocsf-inventory-v1.schema.json",
+  "$id": "https://raw.githubusercontent.com/arkwarden-io/arkwarden-import/main/schemas/ocsf-inventory-v1.schema.json",
   "title": "arkwarden-import OCSF inventory, version 1",
   "description": "The resources of the inventory document as OCSF 1.9.0 Cloud Resources Inventory Info events (class_uid 5023), one event for each resource, with the arkwarden-import iac extension's iac_source profile (schemas/ocsf/iac). It describes the subset of the OCSF class that arkwarden-import writes, not all of it. No attributes and no values.",
   "type": "object",

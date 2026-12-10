@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://arkwarden-io.github.io/arkwarden-import/schemas/drift-summary-v1.schema.json",
+  "$id": "https://raw.githubusercontent.com/arkwarden-io/arkwarden-import/main/schemas/drift-summary-v1.schema.json",
   "title": "arkwarden-import drift summary, version 1",
   "description": "What arkwarden-import export writes of one drift run: for each root and environment, how many changes in the cloud there are by what became of them and by resource type, and which resources changed. No attributes and no values.",
   "type": "object",

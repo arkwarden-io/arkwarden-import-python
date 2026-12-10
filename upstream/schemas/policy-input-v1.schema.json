@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://arkwarden-io.github.io/arkwarden-import/schemas/policy-input-v1.schema.json",
+  "$id": "https://raw.githubusercontent.com/arkwarden-io/arkwarden-import/main/schemas/policy-input-v1.schema.json",
   "title": "arkwarden-import policy input for a selected resource, version 1",
   "description": "What an OPA policy in the inventory namespace sees about one entry of a selection file, as input: the document conftest reads, one per entry. It is made from the selection file alone, so judging it makes no cloud call. A rule that needs a field that is unread must treat the result as unknown, not as a failure: input.resource.unread lists what the entry has no value for.",
   "type": "object",

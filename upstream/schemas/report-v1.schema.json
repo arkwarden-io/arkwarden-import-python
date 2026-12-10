@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://arkwarden-io.github.io/arkwarden-import/schemas/report-v1.schema.json",
+  "$id": "https://raw.githubusercontent.com/arkwarden-io/arkwarden-import/main/schemas/report-v1.schema.json",
   "title": "arkwarden-import import report, version 1",
   "description": "What arkwarden-import import writes into _reports/report.json, and prints with --format json and arkwarden-import report --format json: the versions used, what the listers found by type and directory, what became of each resource (imported, left out, excluded, skipped or lost to a failure), the checks of the verification gate and the import's exit code. Arrays the writer doesn't leave out when empty are empty arrays in a report that has nothing for them, never null.",
   "type": "object",
@@ -14,6 +14,7 @@
     "modules": {"type": "array", "items": {"$ref": "#/$defs/module_version"}},
     "unused_modules": {"type": "array", "items": {"$ref": "#/$defs/unused_module"}},
     "match": {"$ref": "#/$defs/match"},
+    "policy": {"$ref": "#/$defs/policy"},
     "types": {"type": "array", "items": {"$ref": "#/$defs/type_count"}},
     "directories": {"type": "array", "items": {"$ref": "#/$defs/directory"}},
     "skipped": {"type": "array", "items": {"$ref": "#/$defs/skipped"}},
@@ -35,7 +36,7 @@
     "cloudformation_stacks": {"type": "array", "items": {"$ref": "#/$defs/stack"}},
     "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
     "names": {"$ref": "#/$defs/names"},
-    "exit_code": {"enum": [0, 1, 2, 3, 130, 143]}
+    "exit_code": {"enum": [0, 1, 2, 3, 6, 130, 143]}
   },
   "$defs": {
     "count": {"type": "integer", "minimum": 0},
@@ -88,6 +89,35 @@
       "properties": {
         "aspect": {"enum": ["required_version", "provider", "module", "layout", "labels"]},
         "detail": {"type": "string"}
+      }
+    },
+    "policy": {
+      "description": "What the --policy directories said about the selection file's entries that include a resource, before the import read anything from the cloud: the inventory stage, judged as discover --policy does. Omitted without --policy and --selection. findings are by resource (its scope, type and ID), rule and message; level is deny for a rule that denies and warn for one that warns.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fail_on", "stopped", "digest", "engine", "selected", "breaking", "failures", "warnings", "findings"],
+      "properties": {
+        "fail_on": {"enum": ["failure", "warning", "never"], "description": "--policy-fail-on."},
+        "stopped": {"type": "boolean", "description": "The findings reached fail_on: the import exited with 6 before it read anything from the cloud or generated anything."},
+        "digest": {"type": "string"},
+        "engine": {"type": "string"},
+        "selected": {"$ref": "#/$defs/count"},
+        "breaking": {"$ref": "#/$defs/count"},
+        "failures": {"$ref": "#/$defs/count"},
+        "warnings": {"$ref": "#/$defs/count"},
+        "findings": {"type": "array", "items": {"$ref": "#/$defs/policy_finding"}}
+      }
+    },
+    "policy_finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resource", "rule", "level", "message", "stage"],
+      "properties": {
+        "resource": {"type": "string"},
+        "rule": {"type": "string"},
+        "level": {"enum": ["deny", "warn"]},
+        "message": {"type": "string"},
+        "stage": {"enum": ["inventory"]}
       }
     },
     "unused_module": {
