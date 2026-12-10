@@ -7,8 +7,10 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import inspect
+import ntpath
 import os
 import subprocess
+import sys
 import threading
 from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -32,6 +34,41 @@ class Raw:
 
 def _environment(env: Mapping[str, str] | None) -> dict[str, str]:
     return {**os.environ, **(env or {})}
+
+
+def _windows() -> bool:
+    return sys.platform == "win32"
+
+
+def _taskkill(pid: int) -> bool:
+    """End a process and the processes it started, at once; False if that did not work.
+
+    Python's `kill` is TerminateProcess on Windows, which leaves Terraform, which the binary runs,
+    orphaned. taskkill is run by its full path, from System32: Windows would otherwise look in the
+    working directory, the repository being imported, first.
+    """
+    system32 = ntpath.join(os.environ.get("SystemRoot") or "C:\\Windows", "System32")
+    try:
+        done = subprocess.run(
+            [ntpath.join(system32, "taskkill.exe"), "/pid", str(pid), "/t", "/f"],
+            cwd=system32,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            timeout=GRACE,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return done.returncode == 0
+
+
+def _kill_tree(proc: subprocess.Popen[bytes]) -> None:
+    """Windows: taskkill the command and its children, falling back to killing the command alone."""
+    if not _taskkill(proc.pid) and proc.poll() is None:
+        with contextlib.suppress(ProcessLookupError, OSError):
+            proc.kill()
 
 
 def _decode(data: bytes) -> str:
@@ -98,8 +135,16 @@ def run_sync(
 
 
 def _stop_sync(proc: subprocess.Popen[bytes]) -> None:
-    """Ask the command to stop as it would on Ctrl-C, and kill it if it doesn't."""
+    """Ask the command to stop as it would on Ctrl-C, and kill it if it doesn't.
+
+    On Windows nothing can send it Ctrl-C, and the binary writes its report only when it gets one, so it
+    is ended at once with the processes it started.
+    """
     if proc.poll() is not None:
+        return
+    if _windows():
+        _kill_tree(proc)
+        proc.wait()
         return
     with contextlib.suppress(ProcessLookupError, OSError):
         proc.terminate()
@@ -112,6 +157,9 @@ def _stop_sync(proc: subprocess.Popen[bytes]) -> None:
 
 def _stop_soon(proc: subprocess.Popen[bytes]) -> None:
     """Like _stop_sync, but without waiting: for the thread that must go on reading the command's output."""
+    if _windows():
+        _kill_tree(proc)
+        return
     with contextlib.suppress(ProcessLookupError, OSError):
         proc.terminate()
 
@@ -180,13 +228,19 @@ async def run_async(
         out = await asyncio.wait_for(everything(), timeout)
     except BaseException:
         if proc.returncode is None:
-            with contextlib.suppress(ProcessLookupError):
-                proc.terminate()
-            try:
-                await asyncio.wait_for(proc.wait(), GRACE)
-            except TimeoutError:
-                proc.kill()
+            if _windows():
+                if not await asyncio.to_thread(_taskkill, proc.pid) and proc.returncode is None:
+                    with contextlib.suppress(ProcessLookupError):
+                        proc.kill()
                 await proc.wait()
+            else:
+                with contextlib.suppress(ProcessLookupError):
+                    proc.terminate()
+                try:
+                    await asyncio.wait_for(proc.wait(), GRACE)
+                except TimeoutError:
+                    proc.kill()
+                    await proc.wait()
         raise
     assert proc.returncode is not None
     return Raw(proc.returncode, _decode(out), _decode(b"".join(err_lines)))
