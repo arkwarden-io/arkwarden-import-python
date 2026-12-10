@@ -108,12 +108,13 @@ class _Core:
 
     def __init__(self, **config: Any) -> None:
         self._config = cast(ClientConfig, config)
+        self._base = os.getcwd()  # a relative `binary` is relative to where the caller is, not to `cwd`
         self._checked = False
         self._version: VersionInfo | None = None
 
     # -- running
     def _binary(self) -> str:
-        return find_binary(self.cloud, binary=self._config.get("binary"), env=self._env_for_lookup())
+        return find_binary(self.cloud, binary=self._config.get("binary"), env=self._env_for_lookup(), base=self._base)
 
     def _env_for_lookup(self) -> Mapping[str, str]:
         return {**os.environ, **self._config.get("env", {})}
