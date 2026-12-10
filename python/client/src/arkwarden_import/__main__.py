@@ -15,6 +15,11 @@ import sys
 from .binary import cloud_in, find_binary
 from .errors import ArkwardenImportError
 
+DEPTH_ENV = "ARKWARDEN_IMPORT_LAUNCHER_DEPTH"
+"""How many times this command has started itself in a row: it never starts a binary that is not one
+(find_binary skips its own entry point), but two environments' commands could find each other."""
+MAX_DEPTH = 3
+
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
@@ -23,6 +28,12 @@ def main(argv: list[str] | None = None) -> int:
     except ArkwardenImportError as err:
         print(f"arkwarden-import: {err}", file=sys.stderr)
         return 2
+    raw_depth = os.environ.get(DEPTH_ENV) or "0"
+    depth = int(raw_depth) if raw_depth.isdigit() else MAX_DEPTH
+    if depth >= MAX_DEPTH:
+        print(f"arkwarden-import: {binary} starts this command again, not a binary", file=sys.stderr)
+        return 2
+    os.environ[DEPTH_ENV] = str(depth + 1)
     if sys.platform == "win32":
         try:
             return subprocess.call([binary, *args])

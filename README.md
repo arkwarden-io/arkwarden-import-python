@@ -34,7 +34,7 @@ Three sets of files are copies, byte for byte, of files in [arkwarden-import](ht
 | `upstream/contract.json` | `internal/cli/testdata/cli_contract.golden.json` |
 | `conformance/` (the cases, the documents and the fixtures) | `conformance/` |
 
-A change to a schema, to the contract or to a conformance case lands in arkwarden-import first, where its Go tests produce the cases, and is then copied here unchanged (`scripts/sync_upstream.py` for the schemas and the contract). Never edit these files here. `scripts/check-vendored` compares them with arkwarden-import's `main` and fails on any difference, and CI runs it. Until `conformance/` exists in arkwarden-import, the check reports that and compares the schemas and the contract only. `--ref` and `--checkout PATH` compare with another revision or a local clone instead.
+A change to a schema, to the contract or to a conformance case lands in arkwarden-import first, where its Go tests produce the cases, and is then copied here unchanged (`scripts/sync_upstream.py` for the schemas and the contract). Never edit these files here. `scripts/check-vendored` compares them with arkwarden-import (its `main` unless `--ref` says otherwise) and fails on any difference. CI runs it against the revision `upstream/UPSTREAM.json` records, and the release workflow against the tag it packages; a second CI job only reports whether `main` has moved on. Until `conformance/` exists in arkwarden-import, the check reports that and compares the schemas and the contract only. `--ref` and `--checkout PATH` compare with another revision or a local clone instead.
 
 ## Working on it
 

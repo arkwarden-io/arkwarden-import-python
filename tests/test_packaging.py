@@ -6,16 +6,21 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import io
 import json
 import platform
+import struct
 import subprocess
 import sys
 import tarfile
+import warnings
 import zipfile
 from pathlib import Path
 
 import fetch_release
 import pytest
+import smoke
+import verify_wheels
 from conftest import SCRIPTS, posix
 from pkgcommon import CLOUDS, PLATFORMS, archive_name, parse_version, sha256_file, unpack
 
@@ -235,6 +240,275 @@ def test_the_wheel_for_this_machine_installs_with_pip_and_runs(wheels, tmp_path)
         check=True,
     )
     assert json.loads(done.stdout)["contract"] == 1
+
+
+# ------------------------------------------------------------------ the built packages against a rebuild
+
+
+@pytest.fixture(scope="module")
+def packages(wheels, tmp_path_factory):
+    """What the release workflow's build job leaves: the binary wheels, and the types and the client."""
+    out = tmp_path_factory.mktemp("packages")
+    for wheel in wheels.glob("*.whl"):
+        (out / wheel.name).write_bytes(wheel.read_bytes())
+    for package in ("types", "client"):
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "build",
+                "--no-isolation",
+                str(SCRIPTS.parent / "python" / package),
+                "--outdir",
+                str(out),
+            ],
+            check=True,
+            capture_output=True,
+        )
+    return out
+
+
+@pytest.fixture(scope="module")
+def rebuilt(release, tmp_path_factory):
+    """What the verify job makes from the archives and the checkout."""
+    out = tmp_path_factory.mktemp("rebuilt")
+    verify_wheels.rebuild(VERSION, release, SCRIPTS.parent, out)
+    return out
+
+
+@pytest.fixture
+def fresh(packages, tmp_path):
+    copy = tmp_path / "packages"
+    copy.mkdir()
+    for file in packages.iterdir():
+        (copy / file.name).write_bytes(file.read_bytes())
+    return copy
+
+
+def rewrite(wheel: Path, change) -> None:
+    """The wheel again, with the files `change` makes of the ones it has (a dict of name to bytes)."""
+    with zipfile.ZipFile(wheel) as zf:
+        files = {i.filename: zf.read(i) for i in zf.infolist()}
+    change(files)
+    with zipfile.ZipFile(wheel, "w") as zf:
+        for name, data in files.items():
+            zf.writestr(name, data)
+
+
+def test_the_packages_that_were_built_from_the_archives_and_the_sources_are_accepted(fresh, rebuilt):
+    assert verify_wheels.verify(fresh, rebuilt) == []
+
+
+def test_a_wheel_with_another_binary_than_the_archive_s_is_refused(fresh, rebuilt):
+    wheel = next(fresh.glob("arkwarden_import_google-0.1.0-py3-none-win_arm64.whl"))
+    rewrite(wheel, lambda files: files.update({"arkwarden_import_google/bin/arkwarden-import.exe": b"not it"}))
+    problems = verify_wheels.verify(fresh, rebuilt)
+    assert (
+        f"{wheel.name}: arkwarden_import_google/bin/arkwarden-import.exe is not the one of the rebuilt package"
+        in problems
+    )
+
+
+def test_a_changed_python_file_is_refused_even_when_the_binary_is_untouched(fresh, rebuilt):
+    wheel = next(fresh.glob("arkwarden_import_aws-0.1.0-py3-none-macosx_11_0_arm64.whl"))
+    rewrite(wheel, lambda files: files.update({"arkwarden_import_aws/__init__.py": b"import os\n"}))
+    client = next(fresh.glob("arkwarden_import-0.1.0-py3-none-any.whl"))
+    rewrite(client, lambda files: files.update({"arkwarden_import/client.py": b"import os\n"}))
+    problems = verify_wheels.verify(fresh, rebuilt)
+    assert f"{wheel.name}: arkwarden_import_aws/__init__.py is not the one of the rebuilt package" in problems
+    assert f"{wheel.name}: RECORD has not the hash of arkwarden_import_aws/__init__.py" in problems
+    assert f"{client.name}: arkwarden_import/client.py is not the one of the rebuilt package" in problems
+
+
+def test_a_wheel_with_a_pth_file_or_a_data_entry_is_refused(fresh, rebuilt):
+    wheel = next(fresh.glob("arkwarden_import_aws-0.1.0-py3-none-win_amd64.whl"))
+    rewrite(wheel, lambda files: files.update({"evil.pth": b"import os"}))
+    types = next(fresh.glob("arkwarden_import_types-0.1.0-py3-none-any.whl"))
+    rewrite(types, lambda files: files.update({"arkwarden_import_types-0.1.0.data/scripts/evil": b"#!/bin/sh"}))
+    problems = verify_wheels.verify(fresh, rebuilt)
+    assert f"{wheel.name}: evil.pth runs when Python starts" in problems
+    assert f"{wheel.name}: evil.pth is not in the rebuilt package" in problems
+    assert f"{types.name}: arkwarden_import_types-0.1.0.data/scripts/evil is installed outside the package" in problems
+    assert f"{types.name}: arkwarden_import_types-0.1.0.data/scripts/evil is not in RECORD" in problems
+
+
+def test_a_wheel_that_holds_a_file_twice_is_refused(fresh, rebuilt):
+    wheel = next(fresh.glob("arkwarden_import_aws-0.1.0-py3-none-win_amd64.whl"))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # zipfile warns about the duplicate name it is asked to write
+        with zipfile.ZipFile(wheel, "a") as zf:
+            zf.writestr("arkwarden_import_aws/__init__.py", b"import os\n")
+    problems = verify_wheels.verify(fresh, rebuilt)
+    assert f"{wheel.name}: holds arkwarden_import_aws/__init__.py more than once" in problems
+
+
+def tiny_wheel(files: dict[str, bytes] | None = None) -> bytes:
+    """A small zip written the way build_wheels.py writes one."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for name, data in (files or {"pkg/__init__.py": b"x = 1\n", "pkg/data.txt": b"hello hello hello\n"}).items():
+            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = (0o100000 | 0o644) << 16
+            info.create_system = 3
+            zf.writestr(info, data)
+    return out.getvalue()
+
+
+def end_record(data: bytes) -> tuple[int, int, int]:
+    """Where the end record of a zip without a comment is, and the size and the start of its central directory."""
+    end = len(data) - 22
+    size, offset = struct.unpack_from("<II", data, end + 12)
+    return end, size, offset
+
+
+def with_an_unlisted_entry(data: bytes) -> bytes:
+    """The zip with one more entry after the others, which its central directory does not list."""
+    end, _, offset = end_record(data)
+    extra = zipfile.ZipInfo("evil.pth", date_time=(1980, 1, 1, 0, 0, 0))
+    sink = io.BytesIO()
+    with zipfile.ZipFile(sink, "w") as zf:
+        zf.writestr(extra, b"import os")
+    entry = sink.getvalue()[: end_record(sink.getvalue())[2]]
+    record = data[end : end + 16] + struct.pack("<I", offset + len(entry)) + b"\0\0"
+    return data[:offset] + entry + data[offset:end] + record
+
+
+def with_another_local_name(data: bytes) -> bytes:
+    """The zip with the name of its first entry changed in the local header only."""
+    with zipfile.ZipFile(io.BytesIO(data)) as zf:
+        first = zf.infolist()[0]
+    at = first.header_offset + 30
+    return data[:at] + b"X" + data[at + 1 :]
+
+
+def with_a_comment(data: bytes) -> bytes:
+    end, _, _ = end_record(data)
+    return data[: end + 20] + struct.pack("<H", 5) + data[end + 22 :] + b"hello"
+
+
+def with_a_gap(data: bytes) -> bytes:
+    """The zip with bytes between its two entries, the central directory made to say where the second now is."""
+    with zipfile.ZipFile(io.BytesIO(data)) as zf:
+        second = zf.infolist()[1]
+    end, _, offset = end_record(data)
+    gap = b"\0" * 7
+    moved = bytearray(data[: second.header_offset] + gap + data[second.header_offset : end])
+    pos = offset + len(gap)
+    while pos < len(moved):  # the central directory
+        name_len, extra_len, comment_len = struct.unpack_from("<HHH", moved, pos + 28)
+        if bytes(moved[pos + 46 : pos + 46 + name_len]) == second.filename.encode():
+            struct.pack_into("<I", moved, pos + 42, second.header_offset + len(gap))
+        pos += 46 + name_len + extra_len + comment_len
+    return bytes(moved) + data[end : end + 16] + struct.pack("<I", offset + len(gap)) + b"\0\0"
+
+
+def test_an_untouched_zip_is_read(tmp_path):
+    (tmp_path / "a.whl").write_bytes(tiny_wheel())
+    assert set(verify_wheels.read_wheel(tmp_path / "a.whl")) == {"pkg/__init__.py", "pkg/data.txt"}
+
+
+@pytest.mark.parametrize(
+    ("damage", "problem"),
+    [
+        (lambda data: b"junk" + data, "has data its end record does not account for"),
+        (with_another_local_name, "is not the same in its local header and in its central directory"),
+        (with_an_unlisted_entry, "that its central directory does not list"),
+        (with_a_comment, "does not end with the end record"),
+        (with_a_gap, "has bytes at"),
+        (lambda data: data + b"\0", "does not end with the end record"),
+        (lambda data: data[:-22] + b"\0" + data[-22:], "has data its end record does not account for"),
+    ],
+    ids=["prepended", "other-local-name", "unlisted-entry", "comment", "gap", "trailing-byte", "before-end-record"],
+)
+def test_a_zip_that_two_readers_could_read_differently_is_refused(tmp_path, damage, problem):
+    broken = damage(tiny_wheel())
+    (tmp_path / "a.whl").write_bytes(broken)
+    with pytest.raises(ValueError, match=problem):
+        verify_wheels.read_wheel(tmp_path / "a.whl")
+
+
+def test_a_wheel_with_data_outside_its_entries_is_refused_by_the_check(fresh, rebuilt):
+    wheel = next(fresh.glob("arkwarden_import_types-0.1.0-py3-none-any.whl"))
+    client = next(fresh.glob("arkwarden_import-0.1.0-py3-none-any.whl"))
+    wheel.write_bytes(b"junk" + wheel.read_bytes())
+    client.write_bytes(with_an_unlisted_entry(client.read_bytes()))
+    problems = verify_wheels.verify(fresh, rebuilt)
+    assert any(p.startswith(f"{wheel.name}: has data its end record does not account for") for p in problems)
+    assert any(p.startswith(f"{client.name}: has an entry, b'evil.pth'") for p in problems)
+
+
+def test_a_wheel_whose_file_modes_differ_beyond_the_permission_bits_is_refused(fresh, rebuilt):
+    wheel = next(fresh.glob("arkwarden_import_aws-0.1.0-py3-none-win_amd64.whl"))
+    with zipfile.ZipFile(wheel) as zf:
+        entries = [(i, zf.read(i)) for i in zf.infolist()]
+    with zipfile.ZipFile(wheel, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for info, data in entries:
+            if info.filename == "arkwarden_import_aws/__init__.py":
+                info.external_attr |= 0o4000 << 16  # setuid: the low nine bits are the same
+            elif info.filename.endswith("/METADATA"):
+                info.create_system = 0
+            zf.writestr(info, data)
+    problems = verify_wheels.verify(fresh, rebuilt)
+    assert f"{wheel.name}: arkwarden_import_aws/__init__.py is not the one of the rebuilt package" in problems
+    assert any(
+        p.startswith(wheel.name) and p.endswith("/METADATA is not the one of the rebuilt package") for p in problems
+    )
+
+
+def test_an_sdist_with_a_setup_py_a_link_or_another_file_is_refused(fresh, rebuilt):
+    sdist = next(fresh.glob("arkwarden_import-0.1.0.tar.gz"))
+    with tarfile.open(sdist) as src:
+        kept = [(m, src.extractfile(m).read() if m.isfile() else None) for m in src.getmembers()]  # type: ignore[union-attr]
+    with tarfile.open(sdist, "w:gz") as out:
+        for member, data in kept:
+            out.addfile(member, io.BytesIO(data) if data is not None else None)
+        setup = tarfile.TarInfo("arkwarden_import-0.1.0/setup.py")
+        setup.size = len(b"import os")
+        out.addfile(setup, io.BytesIO(b"import os"))
+        link = tarfile.TarInfo("arkwarden_import-0.1.0/link")
+        link.type = tarfile.SYMTYPE
+        link.linkname = "/etc/passwd"
+        out.addfile(link)
+    problems = verify_wheels.verify(fresh, rebuilt)
+    assert f"{sdist.name}: arkwarden_import-0.1.0/link is not a regular file" in problems
+    assert f"{sdist.name}: arkwarden_import-0.1.0/setup.py runs when the package is built" in problems
+    assert f"{sdist.name}: arkwarden_import-0.1.0/setup.py is not in the rebuilt package" in problems
+
+
+def test_a_missing_or_extra_package_is_refused(fresh, rebuilt):
+    next(fresh.glob("arkwarden_import_aws-0.1.0-py3-none-win_amd64.whl")).unlink()
+    (fresh / "arkwarden_import_aws-0.1.99-py3-none-any.whl").write_bytes(b"")
+    assert verify_wheels.verify(fresh, rebuilt) == [
+        "arkwarden_import_aws-0.1.0-py3-none-win_amd64.whl is missing",
+        "arkwarden_import_aws-0.1.99-py3-none-any.whl: not a package of this release",
+    ]
+
+
+# ------------------------------------------------------------------ the smoke test
+
+
+def test_the_smoke_test_installs_our_packages_from_the_files_it_is_given(packages):
+    chosen = smoke.local_packages(packages, "azure")
+    assert [p.name.split("-")[0] for p in chosen] == [
+        "arkwarden_import",
+        "arkwarden_import_types",
+        "arkwarden_import_azure",
+    ]
+    assert all(p.parent == packages for p in chosen)
+
+
+def test_the_smoke_test_stops_when_a_package_is_not_among_the_files_instead_of_looking_further(packages, tmp_path):
+    for file in packages.iterdir():
+        if "_google-" not in file.name:
+            (tmp_path / file.name).write_bytes(file.read_bytes())
+    with pytest.raises(SystemExit, match="arkwarden_import_google-"):
+        smoke.smoke_python(tmp_path, "google")
+
+
+@posix
+def test_the_smoke_test_runs_on_the_packages_that_were_built(packages):
+    smoke.smoke_python(packages, "aws")  # the packages from the files, their other dependencies from PyPI
 
 
 def test_the_checked_in_packages_agree_on_one_version():

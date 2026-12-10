@@ -1,0 +1,4 @@
+# What the release workflow's verify-wheels job installs to rebuild the pure Python packages, with hashes:
+#   uv pip compile --generate-hashes --universal --python-version 3.13 requirements-verify.in -o requirements-verify.txt
+build==1.6.1
+hatchling==1.33.0
