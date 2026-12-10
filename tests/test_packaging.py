@@ -12,6 +12,7 @@ import platform
 import subprocess
 import sys
 import tarfile
+import warnings
 import zipfile
 from pathlib import Path
 
@@ -328,6 +329,16 @@ def test_a_wheel_with_a_pth_file_or_a_data_entry_is_refused(fresh, rebuilt):
     assert f"{wheel.name}: evil.pth is not in the rebuilt package" in problems
     assert f"{types.name}: arkwarden_import_types-0.1.0.data/scripts/evil is installed outside the package" in problems
     assert f"{types.name}: arkwarden_import_types-0.1.0.data/scripts/evil is not in RECORD" in problems
+
+
+def test_a_wheel_that_holds_a_file_twice_is_refused(fresh, rebuilt):
+    wheel = next(fresh.glob("arkwarden_import_aws-0.1.0-py3-none-win_amd64.whl"))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # zipfile warns about the duplicate name it is asked to write
+        with zipfile.ZipFile(wheel, "a") as zf:
+            zf.writestr("arkwarden_import_aws/__init__.py", b"import os\n")
+    problems = verify_wheels.verify(fresh, rebuilt)
+    assert f"{wheel.name}: holds arkwarden_import_aws/__init__.py more than once" in problems
 
 
 def test_an_sdist_with_a_setup_py_a_link_or_another_file_is_refused(fresh, rebuilt):
