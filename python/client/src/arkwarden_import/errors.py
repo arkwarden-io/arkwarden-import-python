@@ -9,6 +9,7 @@ result, not an error: see `Outcome`. Only a command that could not run raises.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Any
 
 
 class ArkwardenImportError(Exception):
@@ -46,7 +47,17 @@ class CommandFailed(ArkwardenImportError):
 
 class CouldNotRun(CommandFailed):
     """The command exited with 2: no credentials, no Terraform, a flag it rejects, or another
-    error before or while it ran. Its output may be missing, or an earlier run's."""
+    error before or while it ran. Its output may be missing, or an earlier run's.
+
+    `drift` and `verify` also exit with 2 when some root could not be checked, and still write the
+    document for the others: `document` has it (a `Drift` or `VerifyResults`), and is None when the
+    command printed none, or one that is not that document."""
+
+    def __init__(
+        self, message: str, *, argv: Sequence[str], exit_code: int, stdout: str, stderr: str, document: Any = None
+    ) -> None:
+        super().__init__(message, argv=argv, exit_code=exit_code, stdout=stdout, stderr=stderr)
+        self.document = document
 
 
 class UnexpectedExit(CommandFailed):
