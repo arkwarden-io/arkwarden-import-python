@@ -134,7 +134,14 @@ class _Core:
     # -- reading
     def _check_exit(self, command: str, raw: Raw, argv: Sequence[str]) -> Outcome:
         if raw.exit_code == 2:
-            raise CouldNotRun("the command could not run", argv=argv, exit_code=2, stdout=raw.stdout, stderr=raw.stderr)
+            raise CouldNotRun(
+                "the command could not run",
+                argv=argv,
+                exit_code=2,
+                stdout=raw.stdout,
+                stderr=raw.stderr,
+                document=self._partial_document(command, raw, argv),
+            )
         if raw.exit_code not in _ALLOWED[command]:
             raise UnexpectedExit(
                 f"`{' '.join(argv[:2])}` ended with a code it does not have",
@@ -144,6 +151,15 @@ class _Core:
                 stderr=raw.stderr,
             )
         return EXIT_OUTCOMES[raw.exit_code]
+
+    def _partial_document(self, command: str, raw: Raw, argv: Sequence[str]) -> Any:
+        """Exit 2 of `drift` and `verify` is also a command that checked the roots it could and wrote their document."""
+        if command not in ("drift", "verify") or not raw.stdout.strip():
+            return None
+        try:
+            return _document(command, _json(raw, argv, command), raw, argv)
+        except InvalidOutput:
+            return None
 
     def _common(self, command: str, raw: Raw, argv: Sequence[str]) -> dict[str, Any]:
         return {

@@ -72,6 +72,46 @@ def test_an_import_that_could_not_run_raises_with_what_it_said(stub):
     assert raised.value.argv[:2] == ("import", "aws")
 
 
+@pytest.mark.parametrize(
+    ("command", "name"), [("drift", "drift/full.json"), ("verify", "verify/root-not-checked.json")]
+)
+def test_drift_and_verify_that_exit_2_carry_the_document_written_for_the_other_roots(stub, document, command, name):
+    client = make(stub, **stub.env(stdout=document(name), stderr="a root could not be checked\n", exit=2))
+    with pytest.raises(CouldNotRun) as raised:
+        getattr(client, command)()
+    assert raised.value.exit_code == 2 and "could not be checked" in raised.value.stderr
+    assert type(raised.value.document).__name__ == {"drift": "Drift", "verify": "VerifyResults"}[command]
+
+
+@pytest.mark.parametrize("command", ["drift", "verify"])
+@pytest.mark.parametrize("stdout", ["", "  \n", "not json", '{"unexpected": true}'])
+def test_exit_2_without_a_document_has_none(stub, command, stdout):
+    client = make(stub, **stub.env(stdout=stdout, exit=2))
+    with pytest.raises(CouldNotRun) as raised:
+        getattr(client, command)()
+    assert raised.value.document is None
+
+
+def test_exit_2_of_another_command_has_no_document(stub, document):
+    with pytest.raises(CouldNotRun) as raised:
+        make(stub, **stub.env(stdout=document("report/sample.json"), exit=2)).import_()
+    assert raised.value.document is None
+
+
+@pytest.mark.parametrize(
+    ("command", "name"), [("drift", "drift/full.json"), ("verify", "verify/root-not-checked.json")]
+)
+async def test_the_async_client_attaches_the_document_to_exit_2_too(stub, document, command, name):
+    client = AsyncClient("aws", binary=stub.path, env=stub.env(stdout=document(name), exit=2))
+    with pytest.raises(CouldNotRun) as raised:
+        await getattr(client, command)()
+    assert raised.value.document is not None
+    empty = AsyncClient("aws", binary=stub.path, env=stub.env(stdout="", exit=2))
+    with pytest.raises(CouldNotRun) as raised:
+        await getattr(empty, command)()
+    assert raised.value.document is None
+
+
 def test_an_exit_code_the_command_does_not_have_raises(stub, document):
     client = make(stub, **stub.env(stdout=document("report/full.json"), exit=9))
     with pytest.raises(UnexpectedExit):
