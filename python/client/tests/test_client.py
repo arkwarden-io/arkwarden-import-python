@@ -240,6 +240,45 @@ def test_stderr_arrives_line_by_line_while_the_command_runs(stub, document):
     assert result.stderr == "one\ntwo\nthree\n"
 
 
+def _failing_on_stderr(line: str) -> None:
+    raise RuntimeError(f"the callback failed on {line[:5]!r}")
+
+
+@posix
+def test_a_failing_stderr_callback_stops_the_command_and_raises(stub, document):
+    # More than a pipe holds, so a command that is no longer read blocks on its write.
+    env = stub.env(stdout=document("report/sample.json"), stderr="line\n" * 100_000)
+    started = time.monotonic()
+    with pytest.raises(RuntimeError, match="the callback failed on 'line'"):
+        Client("aws", binary=stub.path, env=env, on_stderr=_failing_on_stderr, timeout=30).import_()
+    assert time.monotonic() - started < 20
+
+
+@posix
+async def test_a_failing_async_stderr_callback_stops_the_command_and_raises(stub, document):
+    env = stub.env(stdout=document("report/sample.json"), stderr="line\n" * 100_000)
+    with pytest.raises(RuntimeError, match="the callback failed on 'line'"):
+        await AsyncClient("aws", binary=stub.path, env=env, on_stderr=_failing_on_stderr, timeout=30).import_()
+
+
+@posix
+def test_a_stderr_line_over_64_kib_is_passed_on_whole(stub, document):
+    long_line = "x" * 300_000
+    seen: list[str] = []
+    env = stub.env(stdout=document("report/sample.json"), stderr=f"before\n{long_line}\nafter")
+    result = Client("aws", binary=stub.path, env=env, on_stderr=seen.append).import_()
+    assert seen == ["before", long_line, "after"] and result.stderr == f"before\n{long_line}\nafter"
+
+
+@posix
+async def test_an_async_stderr_line_over_64_kib_is_passed_on_whole(stub, document):
+    long_line = "x" * 300_000
+    seen: list[str] = []
+    env = stub.env(stdout=document("report/sample.json"), stderr=f"before\n{long_line}\nafter")
+    result = await AsyncClient("aws", binary=stub.path, env=env, on_stderr=seen.append).import_()
+    assert seen == ["before", long_line, "after"] and result.stderr == f"before\n{long_line}\nafter"
+
+
 def test_a_command_that_takes_too_long_is_stopped(stub, document):
     pidfile = stub.work / "pid"
     env = stub.env(stdout=document("report/sample.json"), STUB_SLEEP="600", STUB_PIDFILE=str(pidfile))
