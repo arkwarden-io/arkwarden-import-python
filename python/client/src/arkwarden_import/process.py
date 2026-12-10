@@ -22,7 +22,11 @@ StderrCallback = Callable[[str], Any]
 """Called with each line of stderr (without the newline) as it arrives; may be async in the async client."""
 
 GRACE = 10.0
-"""Seconds a command gets to stop after it was asked to, before it is killed."""
+"""Seconds a command gets to stop after it was asked to, before it is ended."""
+
+STOP_ENV = "ARKWARDEN_IMPORT_STOP_ON_STDIN_CLOSE"
+"""Set for the binary: it takes the end of its stdin as Ctrl-C, stops gracefully and writes its report.
+A binary that predates it ignores the variable."""
 
 
 @dataclass(frozen=True)
@@ -32,8 +36,22 @@ class Raw:
     stderr: str
 
 
-def _environment(env: Mapping[str, str] | None) -> dict[str, str]:
-    return {**os.environ, **(env or {})}
+def _graceful(args: Sequence[str]) -> bool:
+    """Whether the command is stopped by closing its stdin: not `mcp`, which reads its protocol there."""
+    return not (args and args[0] == "mcp")
+
+
+def _environment(env: Mapping[str, str] | None, graceful: bool) -> dict[str, str]:
+    merged = {**os.environ, **(env or {})}
+    if graceful:
+        merged[STOP_ENV] = "true"
+    return merged
+
+
+def _close_stdin(proc: subprocess.Popen[bytes]) -> None:
+    if proc.stdin is not None:
+        with contextlib.suppress(OSError, ValueError):
+            proc.stdin.close()
 
 
 def _windows() -> bool:
@@ -84,14 +102,19 @@ def run_sync(
     on_stderr: StderrCallback | None = None,
     timeout: float | None = None,
 ) -> Raw:
-    """Run the binary to its end. stdin is closed, so nothing waits for a person."""
+    """Run the binary to its end.
+
+    Its stdin is a pipe of its own, never the caller's, so nothing waits for a person. It stays open
+    while the command runs, and closing it is how the command is asked to stop.
+    """
+    graceful = _graceful(args)
     try:
         proc = subprocess.Popen(
             [binary, *args],
-            stdin=subprocess.DEVNULL,
+            stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            env=_environment(env),
+            env=_environment(env, graceful),
             cwd=cwd,
         )
     except FileNotFoundError as err:
@@ -116,7 +139,7 @@ def run_sync(
                     # Keep reading, so the command never blocks on a full pipe while it stops,
                     # and stop it: the error is raised below, as the async client does.
                     callback_errors.append(err)
-                    _stop_soon(proc)
+                    _stop_soon(proc, graceful)
 
     readers = [threading.Thread(target=read_stdout, daemon=True), threading.Thread(target=pump, daemon=True)]
     for reader in readers:
@@ -124,9 +147,10 @@ def run_sync(
     try:
         proc.wait(timeout=timeout)
     except BaseException:
-        _stop_sync(proc)
+        _stop_sync(proc, graceful)
         raise
     finally:
+        _close_stdin(proc)
         for reader in readers:
             reader.join(timeout=GRACE)
     if callback_errors:
@@ -134,14 +158,22 @@ def run_sync(
     return Raw(proc.returncode, _decode(b"".join(out_chunks)), _decode(b"".join(err_lines)))
 
 
-def _stop_sync(proc: subprocess.Popen[bytes]) -> None:
-    """Ask the command to stop as it would on Ctrl-C, and kill it if it doesn't.
+def _stop_sync(proc: subprocess.Popen[bytes], graceful: bool) -> None:
+    """Stop the command: close its stdin and give it the grace period, then end it.
 
-    On Windows nothing can send it Ctrl-C, and the binary writes its report only when it gets one, so it
-    is ended at once with the processes it started.
+    The binary takes the end of its stdin as Ctrl-C and writes its report. If it does not stop, or is
+    an older one that ignores that, it is sent SIGTERM and killed after another grace period. On
+    Windows, where nothing can send it Ctrl-C, it is ended then with the processes it started.
     """
     if proc.poll() is not None:
         return
+    if graceful:
+        _close_stdin(proc)
+        try:
+            proc.wait(timeout=GRACE)
+            return
+        except subprocess.TimeoutExpired:
+            pass
     if _windows():
         _kill_tree(proc)
         proc.wait()
@@ -155,21 +187,43 @@ def _stop_sync(proc: subprocess.Popen[bytes]) -> None:
         proc.wait()
 
 
-def _stop_soon(proc: subprocess.Popen[bytes]) -> None:
+def _stop_soon(proc: subprocess.Popen[bytes], graceful: bool) -> None:
     """Like _stop_sync, but without waiting: for the thread that must go on reading the command's output."""
-    if _windows():
-        _kill_tree(proc)
+    if graceful:
+        _close_stdin(proc)
+    threading.Thread(target=_stop_sync, args=(proc, graceful), daemon=True).start()
+
+
+async def _stop_async(proc: asyncio.subprocess.Process, graceful: bool) -> None:
+    """The same, for asyncio."""
+    if proc.returncode is not None:
         return
-    with contextlib.suppress(ProcessLookupError, OSError):
+    if graceful:
+        _close_async_stdin(proc)
+        try:
+            await asyncio.wait_for(proc.wait(), GRACE)
+            return
+        except TimeoutError:
+            pass
+    if _windows():
+        if not await asyncio.to_thread(_taskkill, proc.pid) and proc.returncode is None:
+            with contextlib.suppress(ProcessLookupError):
+                proc.kill()
+        await proc.wait()
+        return
+    with contextlib.suppress(ProcessLookupError):
         proc.terminate()
+    try:
+        await asyncio.wait_for(proc.wait(), GRACE)
+    except TimeoutError:
+        proc.kill()
+        await proc.wait()
 
-    def kill() -> None:
-        with contextlib.suppress(ProcessLookupError, OSError):
-            proc.kill()  # does nothing if the command has ended by now
 
-    killer = threading.Timer(GRACE, kill)
-    killer.daemon = True
-    killer.start()
+def _close_async_stdin(proc: asyncio.subprocess.Process) -> None:
+    if proc.stdin is not None:
+        with contextlib.suppress(OSError, RuntimeError):
+            proc.stdin.close()
 
 
 async def run_async(
@@ -182,14 +236,15 @@ async def run_async(
     timeout: float | None = None,  # noqa: ASYNC109 (a plain number of seconds, as in the sync client)
 ) -> Raw:
     """The same, for asyncio. Cancelling the task stops the command."""
+    graceful = _graceful(args)
     try:
         proc = await asyncio.create_subprocess_exec(
             binary,
             *args,
-            stdin=asyncio.subprocess.DEVNULL,
+            stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
-            env=_environment(env),
+            env=_environment(env, graceful),
             cwd=cwd,
         )
     except FileNotFoundError as err:
@@ -227,20 +282,9 @@ async def run_async(
     try:
         out = await asyncio.wait_for(everything(), timeout)
     except BaseException:
-        if proc.returncode is None:
-            if _windows():
-                if not await asyncio.to_thread(_taskkill, proc.pid) and proc.returncode is None:
-                    with contextlib.suppress(ProcessLookupError):
-                        proc.kill()
-                await proc.wait()
-            else:
-                with contextlib.suppress(ProcessLookupError):
-                    proc.terminate()
-                try:
-                    await asyncio.wait_for(proc.wait(), GRACE)
-                except TimeoutError:
-                    proc.kill()
-                    await proc.wait()
+        await _stop_async(proc, graceful)
         raise
+    finally:
+        _close_async_stdin(proc)
     assert proc.returncode is not None
     return Raw(proc.returncode, _decode(out), _decode(b"".join(err_lines)))
