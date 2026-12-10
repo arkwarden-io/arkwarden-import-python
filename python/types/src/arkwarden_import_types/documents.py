@@ -17,7 +17,8 @@ from typing import Any, Literal, TypeAlias, overload
 
 import yaml
 from jsonschema import Draft202012Validator
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, RootModel, ValidationError
+from pydantic_core import to_jsonable_python
 
 from .models import (
     Drift,
@@ -192,10 +193,32 @@ def validate(kind: str, data: Any) -> None:
         )
 
 
+def _data(value: Any) -> Any:
+    """One value as JSON data. A key whose field is required is always written,
+    null included (the schema lists it as required but nullable); an optional
+    field that is None is left out, and so is a None in a map."""
+    if isinstance(value, RootModel):
+        return _data(value.root)
+    if isinstance(value, BaseModel):
+        out: dict[str, Any] = {}
+        for name, field in type(value).model_fields.items():
+            item = getattr(value, name)
+            if item is None and not field.is_required():
+                continue
+            out[field.serialization_alias or field.alias or name] = _data(item)
+        return out
+    if isinstance(value, (list, tuple)):
+        return [_data(item) for item in value]
+    if isinstance(value, dict):
+        return {str(key): _data(item) for key, item in value.items() if item is not None}
+    return to_jsonable_python(value)
+
+
 def dump(model: BaseModel) -> Any:
-    """A model as JSON data (dicts, lists and scalars): the keys that are set,
-    the way the Go side writes them."""
-    return model.model_dump(mode="json", exclude_none=True, by_alias=True)
+    """A model as JSON data (dicts, lists and scalars), the way the Go side
+    writes it: every key the schema requires, a null one too, and the optional
+    keys that are set."""
+    return _data(model)
 
 
 def dumps(kind: str, model: BaseModel) -> str:

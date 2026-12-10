@@ -196,3 +196,49 @@ def test_an_estate_ranking_and_a_policy_input_parse_and_validate():
     for kind, document in (("estate", estate), ("policy-input", policy_input)):
         validate(kind, document)
         assert dump(parse(kind, json.dumps(document))) == document
+
+
+def _estate(coverage_percent):
+    counts = {"listed": 0, "managed": 0, "other_iac": 0, "unmanaged": 0, "cloud_managed": 0, "excluded": 0}
+    tiers = {"critical": 0, "high": 0, "medium": 0, "low": 0}
+    return {
+        "schema_version": 1,
+        "totals": {**counts, "coverage_percent": coverage_percent},
+        "unmanaged_by_tier": tiers,
+        "scopes": [
+            {
+                "scope": "aws:123456789012:eu-west-2",
+                **counts,
+                "coverage_percent": coverage_percent,
+                "unmanaged_by_tier": tiers,
+                "listing": {"status": "complete"},
+            }
+        ],
+        "unmanaged_by_type": [],
+        "ranking": [],
+    }
+
+
+def test_a_required_key_that_is_null_is_written():
+    # coverage_percent is required and may be null (nothing was listed)
+    data = _estate(None)
+    model = parse("estate", data)
+    assert model.totals.coverage_percent is None
+    assert dump(model) == data  # the null keys are kept, in the totals and in each scope
+    text = dumps("estate", model)  # strict: the keys are required
+    assert json.loads(text)["totals"]["coverage_percent"] is None
+    assert dump(parse("estate", text)) == data
+    assert dump(parse("estate", _estate(12.5)))["totals"]["coverage_percent"] == 12.5
+
+
+def test_an_optional_key_that_is_none_is_left_out():
+    model = parse("estate", _estate(None))
+    assert model.scopes[0].listing.unlisted_types is None
+    assert "unlisted_types" not in dump(model)["scopes"][0]["listing"]
+    assert "unlisted_types" not in json.loads(dumps("estate", model))["scopes"][0]["listing"]
+
+
+def test_dump_changes_nothing_else_in_the_conformance_documents(document):
+    kind, path = document
+    model = parse(kind, path.read_text(encoding="utf-8"))
+    assert dump(model) == model.model_dump(mode="json", exclude_none=True, by_alias=True)
