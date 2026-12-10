@@ -18,6 +18,7 @@ __all__ = [
     "DiscoverAzureOptions",
     "DiscoverGoogleOptions",
     "DriftOptions",
+    "EstateOptions",
     "ExportOptions",
     "FoldOptions",
     "GoogleOptions",
@@ -26,6 +27,7 @@ __all__ = [
     "ImportGoogleOptions",
     "McpOptions",
     "PickOptions",
+    "PolicyOptions",
     "ReportOptions",
     "ServicesOptions",
     "VerifyOptions",
@@ -226,6 +228,7 @@ class DiscoverAwsOptions(TypedDict, total=False):
     regenerate: bool
     regions: list[str]
     remove_gone: bool
+    report: bool
     report_tags: list[str]
     resource_explorer: bool
     resume: bool
@@ -285,6 +288,7 @@ class DiscoverAzureOptions(TypedDict, total=False):
     rate_limit: float
     regenerate: bool
     remove_gone: bool
+    report: bool
     report_tags: list[str]
     resource_group: list[str]
     resume: bool
@@ -347,6 +351,7 @@ class DiscoverGoogleOptions(TypedDict, total=False):
     regenerate: bool
     regions: list[str]
     remove_gone: bool
+    report: bool
     report_tags: list[str]
     resume: bool
     reuse_inventory: bool
@@ -388,6 +393,21 @@ class DriftOptions(TypedDict, total=False):
     untrusted_roots: bool
     verbose: bool
     write_decisions: str
+
+
+class EstateOptions(TypedDict, total=False):
+    """The flags of `arkwarden-import estate`."""
+
+    format: str
+    lift_hashicorp_hold: bool
+    min_release_age: str
+    out: str
+    out_selection: str
+    scope: list[str]
+    select_top: int
+    selection: str
+    top: int
+    verbose: bool
 
 
 class ExportOptions(TypedDict, total=False):
@@ -681,6 +701,17 @@ class PickOptions(TypedDict, total=False):
     verbose: bool
 
 
+class PolicyOptions(TypedDict, total=False):
+    """The flags of `arkwarden-import policy`."""
+
+    format: str
+    lift_hashicorp_hold: bool
+    min_release_age: str
+    policy: list[str]
+    selection: str
+    verbose: bool
+
+
 class ReportOptions(TypedDict, total=False):
     """The flags of `arkwarden-import report`."""
 
@@ -908,6 +939,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "regenerate": ("regenerate", "bool"),
         "regions": ("regions", "stringSlice"),
         "remove_gone": ("remove-gone", "bool"),
+        "report": ("report", "bool"),
         "report_tags": ("report-tags", "stringSlice"),
         "resource_explorer": ("resource-explorer", "bool"),
         "resume": ("resume", "bool"),
@@ -964,6 +996,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "rate_limit": ("rate-limit", "float64"),
         "regenerate": ("regenerate", "bool"),
         "remove_gone": ("remove-gone", "bool"),
+        "report": ("report", "bool"),
         "report_tags": ("report-tags", "stringSlice"),
         "resource_group": ("resource-group", "stringSlice"),
         "resume": ("resume", "bool"),
@@ -1023,6 +1056,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "regenerate": ("regenerate", "bool"),
         "regions": ("regions", "stringSlice"),
         "remove_gone": ("remove-gone", "bool"),
+        "report": ("report", "bool"),
         "report_tags": ("report-tags", "stringSlice"),
         "resume": ("resume", "bool"),
         "reuse_inventory": ("reuse-inventory", "bool"),
@@ -1061,6 +1095,18 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "untrusted_roots": ("untrusted-roots", "bool"),
         "verbose": ("verbose", "bool"),
         "write_decisions": ("write-decisions", "file"),
+    },
+    "estate": {
+        "format": ("format", "string"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
+        "out": ("out", "string"),
+        "out_selection": ("out-selection", "string"),
+        "scope": ("scope", "stringSlice"),
+        "select_top": ("select-top", "int"),
+        "selection": ("selection", "string"),
+        "top": ("top", "int"),
+        "verbose": ("verbose", "bool"),
     },
     "export": {
         "command": ("command", "string"),
@@ -1326,6 +1372,14 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "min_release_age": ("min-release-age", "duration"),
         "owner_keys": ("owner-keys", "stringSlice"),
+        "selection": ("selection", "string"),
+        "verbose": ("verbose", "bool"),
+    },
+    "policy": {
+        "format": ("format", "string"),
+        "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
+        "min_release_age": ("min-release-age", "duration"),
+        "policy": ("policy", "stringSlice"),
         "selection": ("selection", "string"),
         "verbose": ("verbose", "bool"),
     },

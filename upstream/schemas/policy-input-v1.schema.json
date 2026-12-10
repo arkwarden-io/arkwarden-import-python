@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkwarden-io.github.io/arkwarden-import/schemas/policy-input-v1.schema.json",
+  "title": "arkwarden-import policy input for a selected resource, version 1",
+  "description": "What an OPA policy in the inventory namespace sees about one entry of a selection file, as input: the document conftest reads, one per entry. It is made from the selection file alone, so judging it makes no cloud call. A rule that needs a field that is unread must treat the result as unknown, not as a failure: input.resource.unread lists what the entry has no value for.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "resource"],
+  "properties": {
+    "version": {"const": 1},
+    "resource": {"$ref": "#/$defs/resource"}
+  },
+  "$defs": {
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "provider", "scope", "type", "id", "name", "service", "tags", "reason", "include", "unread"],
+      "properties": {
+        "key": {"description": "Names the entry: its scope, type and id, as a finding refers to it.", "type": "string", "minLength": 1},
+        "provider": {"description": "The provider that lists it: the first part of its scope, such as aws, or, when the entry has no scope, the part of its type before the first underscore.", "type": "string"},
+        "scope": {"description": "Where discover listed it: provider, account and region, such as aws/123456789012/eu-west-2. Empty when the entry has none.", "type": "string"},
+        "type": {"description": "The Terraform resource type, such as aws_s3_bucket.", "type": "string"},
+        "id": {"description": "The ID the provider imports it by.", "type": "string"},
+        "name": {"description": "The resource's name. Empty when discover recorded none.", "type": "string"},
+        "service": {"description": "The service that listed it. Empty when discover recorded none.", "type": "string"},
+        "tags": {"description": "The resource's tags (labels on Google Cloud). Empty when it has none and when they are unread: see unread.", "type": "object", "additionalProperties": {"type": "string"}},
+        "reason": {"description": "Why the default rules exclude the resource. Empty when they don't.", "type": "string"},
+        "include": {"description": "Whether the selection imports it.", "type": "boolean"},
+        "unread": {
+          "description": "The fields discover could not read for the entry, whose empty value means unknown: tags, for resources the query service lists, which returns none.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"enum": ["tags"]}
+        }
+      }
+    }
+  }
+}

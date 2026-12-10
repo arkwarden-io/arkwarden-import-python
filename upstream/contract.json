@@ -1094,6 +1094,13 @@
         "persistent": true
       },
       {
+        "name": "report",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
         "name": "report-tags",
         "type": "stringSlice",
         "default": "[]",
@@ -1420,6 +1427,13 @@
       },
       {
         "name": "remove-gone",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
+        "name": "report",
         "type": "bool",
         "default": "false",
         "no_opt_default": "true",
@@ -1776,6 +1790,13 @@
         "persistent": true
       },
       {
+        "name": "report",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
         "name": "report-tags",
         "type": "stringSlice",
         "default": "[]",
@@ -2002,6 +2023,60 @@
         "type": "file",
         "default": "false",
         "no_opt_default": "true",
+        "persistent": false
+      }
+    ]
+  },
+  {
+    "path": "arkwarden-import estate",
+    "use": "estate [output-directory]",
+    "run_e": true,
+    "run": false,
+    "args": "0,1",
+    "silence_usage": true,
+    "silence_errors": false,
+    "flags": [
+      {
+        "name": "format",
+        "type": "string",
+        "default": "markdown",
+        "persistent": false
+      },
+      {
+        "name": "out",
+        "shorthand": "o",
+        "type": "string",
+        "default": "infrastructure",
+        "persistent": false
+      },
+      {
+        "name": "out-selection",
+        "type": "string",
+        "default": "",
+        "persistent": false
+      },
+      {
+        "name": "scope",
+        "type": "stringSlice",
+        "default": "[]",
+        "persistent": false
+      },
+      {
+        "name": "select-top",
+        "type": "int",
+        "default": "0",
+        "persistent": false
+      },
+      {
+        "name": "selection",
+        "type": "string",
+        "default": "",
+        "persistent": false
+      },
+      {
+        "name": "top",
+        "type": "int",
+        "default": "20",
         "persistent": false
       }
     ]
@@ -3554,6 +3629,35 @@
     "flags": [
       {
         "name": "owner-keys",
+        "type": "stringSlice",
+        "default": "[]",
+        "persistent": false
+      },
+      {
+        "name": "selection",
+        "type": "string",
+        "default": "selection.yaml",
+        "persistent": false
+      }
+    ]
+  },
+  {
+    "path": "arkwarden-import policy",
+    "use": "policy",
+    "run_e": true,
+    "run": false,
+    "args": "0",
+    "silence_usage": true,
+    "silence_errors": false,
+    "flags": [
+      {
+        "name": "format",
+        "type": "string",
+        "default": "text",
+        "persistent": false
+      },
+      {
+        "name": "policy",
         "type": "stringSlice",
         "default": "[]",
         "persistent": false

@@ -11,6 +11,24 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from typing_extensions import TypeAliasType
 
 
+class Policy(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    digest: Annotated[str, Field(pattern="^sha256:[0-9a-f]{64}$")]
+    """
+    sha256 over the policy files and the engine's release. A policy that changes, or another conftest or OPA, gives another digest: findings under the old one are stale.
+    """
+    inputs: Annotated[str, Field(pattern="^sha256:[0-9a-f]{64}$")]
+    """
+    sha256 over what the policies saw of the entries: their tags (as written to the file), scope, service, include, reason and the rest of the policy input. A hand edit of an entry that a policy sees changes it: findings under the old one are stale, and arkwarden-import policy judges again.
+    """
+    engine: str
+    """
+    The conftest and OPA releases that judged, for people.
+    """
+
+
 class Defaults(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
@@ -102,6 +120,25 @@ class Rule2(BaseModel):
     exclude: Match
 
 
+class PolicyItem(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    rule: str
+    """
+    The rule's name: the rule key of the object the policy returns, else inventory.
+    """
+    level: Literal["deny", "warn"] | str
+    """
+    deny for a deny rule, warn for a warn rule.
+    """
+    message: str
+    stage: Literal["inventory"]
+    """
+    inventory: judged from the entry alone, before any provider read.
+    """
+
+
 class Resource(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
@@ -127,6 +164,10 @@ class Resource(BaseModel):
     """
     For people; arkwarden-import keeps it.
     """
+    policy: list[PolicyItem] | None = None
+    """
+    What the policies said about the entry the last time they judged it, sorted by rule and message. Advice only: it never changes include.
+    """
     new: bool | None = None
     """
     Marks a resource discover found after the file was first written; remove the mark once the entry is reviewed.
@@ -138,6 +179,10 @@ class Selection(BaseModel):
         extra="ignore",
     )
     version: Literal[1]
+    policy: Policy | None = None
+    """
+    Which policies judged the entries last, when arkwarden-import discover --policy or arkwarden-import policy did: the findings are on the entries.
+    """
     defaults: Defaults | None = None
     """
     Decides the resources that neither the entries nor the rules decide, such as resources created since discover ran.

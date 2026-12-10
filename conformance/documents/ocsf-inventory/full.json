@@ -47,7 +47,9 @@
           "uid": "app",
           "labels": [
             "status:unmanaged",
-            "status_basis:none"
+            "status_basis:none",
+            "severity:critical",
+            "severity_why:iam"
           ],
           "iac": {
             "tool": "terraform",
@@ -98,7 +100,9 @@
           "labels": [
             "status:unmanaged",
             "status_basis:none",
-            "owner:cloud"
+            "owner:cloud",
+            "severity:high",
+            "severity_why:data"
           ],
           "iac": {
             "outcome_id": 3,
@@ -150,7 +154,9 @@
           "region": "eu-west-2",
           "labels": [
             "status:unmanaged",
-            "status_basis:none"
+            "status_basis:none",
+            "severity:medium",
+            "severity_why:compute"
           ],
           "iac": {
             "tool": "terraform",
@@ -206,7 +212,9 @@
           "region": "eu-west-2",
           "labels": [
             "status:unmanaged",
-            "status_basis:none"
+            "status_basis:none",
+            "severity:critical",
+            "severity_why:network_edge"
           ],
           "iac": {
             "outcome_id": 2,
@@ -259,7 +267,9 @@
           "region": "eu-west-2",
           "labels": [
             "status:unmanaged",
-            "status_basis:none"
+            "status_basis:none",
+            "severity:high",
+            "severity_why:data"
           ],
           "iac": {
             "tool": "terraform",
@@ -315,7 +325,9 @@
           "labels": [
             "status:unmanaged",
             "status_basis:none",
-            "owner:cloud"
+            "owner:cloud",
+            "severity:medium",
+            "severity_why:network"
           ],
           "iac": {
             "outcome_id": 3,

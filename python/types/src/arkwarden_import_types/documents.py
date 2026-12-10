@@ -23,11 +23,13 @@ from .models import (
     Drift,
     DriftDecisions,
     DriftSummary,
+    Estate,
     Gate,
     Graph,
     Inventory,
     OcsfFindings,
     OcsfInventory,
+    PolicyInput,
     Report,
     Run,
     Selection,
@@ -49,6 +51,8 @@ Kind: TypeAlias = Literal[
     "drift-summary",
     "ocsf-inventory",
     "ocsf-findings",
+    "estate",
+    "policy-input",
 ]
 
 # kind -> (model, schema file, written as YAML)
@@ -65,6 +69,8 @@ _KINDS: dict[str, tuple[type[BaseModel], str, bool]] = {
     "drift-summary": (DriftSummary, "drift-summary-v1.schema.json", False),
     "ocsf-inventory": (OcsfInventory, "ocsf-inventory-v1.schema.json", False),
     "ocsf-findings": (OcsfFindings, "ocsf-findings-v1.schema.json", False),
+    "estate": (Estate, "estate-v1.schema.json", False),
+    "policy-input": (PolicyInput, "policy-input-v1.schema.json", False),
 }
 
 KINDS: tuple[str, ...] = tuple(_KINDS)

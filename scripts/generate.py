@@ -46,6 +46,8 @@ DOCUMENTS = {
     "drift-summary": ("drift-summary-v1", "drift_summary", "DriftSummary"),
     "ocsf-inventory": ("ocsf-inventory-v1", "ocsf_inventory", "OcsfInventory"),
     "ocsf-findings": ("ocsf-findings-v1", "ocsf_findings", "OcsfFindings"),
+    "estate": ("estate-v1", "estate", "Estate"),
+    "policy-input": ("policy-input-v1", "policy_input", "PolicyInput"),
 }
 
 HEADER_PY = (

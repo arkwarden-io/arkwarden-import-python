@@ -6,11 +6,13 @@
 from .drift import Drift as Drift
 from .drift_decisions import DriftDecisions as DriftDecisions
 from .drift_summary import DriftSummary as DriftSummary
+from .estate import Estate as Estate
 from .gate import Gate as Gate
 from .graph import Graph as Graph
 from .inventory import Inventory as Inventory
 from .ocsf_findings import OcsfFindings as OcsfFindings
 from .ocsf_inventory import OcsfInventory as OcsfInventory
+from .policy_input import PolicyInput as PolicyInput
 from .report import Report as Report
 from .run import Run as Run
 from .selection import Selection as Selection
@@ -29,4 +31,6 @@ __all__ = [
     "DriftSummary",
     "OcsfInventory",
     "OcsfFindings",
+    "Estate",
+    "PolicyInput",
 ]

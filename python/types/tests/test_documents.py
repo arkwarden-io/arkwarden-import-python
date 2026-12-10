@@ -90,7 +90,7 @@ def test_version_info():
 
 def test_the_conformance_documents_are_all_the_ones_there_are():
     kinds = {p.name for p in DOCUMENTS.iterdir()}
-    assert kinds == set(KINDS) | {"invalid", "version"}
+    assert kinds | {"estate", "policy-input"} == set(KINDS) | {"invalid", "version"}
     assert CONFORMANCE.is_dir()
 
 
@@ -157,3 +157,42 @@ def test_a_null_list_in_the_names_section_is_rejected_even_when_reading():
     assert any("names" in line for line in strict.value.errors)
     with pytest.raises(DocumentError):
         parse("report", text)
+
+
+def test_an_estate_ranking_and_a_policy_input_parse_and_validate():
+    counts = {
+        "listed": 0,
+        "managed": 0,
+        "other_iac": 0,
+        "unmanaged": 0,
+        "cloud_managed": 0,
+        "excluded": 0,
+        "coverage_percent": 0.0,
+    }
+    estate = {
+        "schema_version": 1,
+        "totals": counts,
+        "unmanaged_by_tier": {"critical": 0, "high": 0, "medium": 0, "low": 0},
+        "scopes": [],
+        "unmanaged_by_type": [],
+        "ranking": [],
+    }
+    policy_input = {
+        "version": 1,
+        "resource": {
+            "key": "aws/123456789012/eu-west-2/aws_s3_bucket/logs",
+            "provider": "aws",
+            "scope": "aws/123456789012/eu-west-2",
+            "type": "aws_s3_bucket",
+            "id": "logs",
+            "name": "logs",
+            "service": "s3",
+            "tags": {},
+            "reason": "",
+            "include": True,
+            "unread": [],
+        },
+    }
+    for kind, document in (("estate", estate), ("policy-input", policy_input)):
+        validate(kind, document)
+        assert dump(parse(kind, json.dumps(document))) == document
