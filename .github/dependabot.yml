@@ -1,0 +1,33 @@
+# Copyright 2026 Gabriel Ignat
+# SPDX-License-Identifier: Apache-2.0
+
+version: 2
+# A cooldown holds back a version update until the release is a few days
+# old, as malicious or yanked releases of an action or a package are usually
+# caught within days. Security updates aren't held back.
+updates:
+  # The workflows' actions, which are pinned by commit.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    cooldown:
+      default-days: 7
+
+  # The pinned tools of requirements-dev.txt, requirements-gen.txt and requirements-verify.txt,
+  # which build, test and check what is released, and the dependencies of the two Python packages.
+  - package-ecosystem: pip
+    directories: ["/", "/python/client", "/python/types"]
+    schedule:
+      interval: weekly
+    groups:
+      python:
+        patterns: ["*"]
+    cooldown:
+      default-days: 7
+    # The packages of this repository are versioned together with it, not by an update.
+    ignore:
+      - dependency-name: "arkwarden-import*"
