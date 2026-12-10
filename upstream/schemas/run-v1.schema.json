@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://arkwarden-io.github.io/arkwarden-import/schemas/run-v1.schema.json",
+  "$id": "https://raw.githubusercontent.com/arkwarden-io/arkwarden-import/main/schemas/run-v1.schema.json",
   "title": "arkwarden-import run, version 1",
   "description": "What arkwarden-import export writes of one run of a command that leaves something to describe it by: import, incremental (an import that adds to the roots it finds), drift, discover or verify. Its command and outcome, and how it was started and by whom (attribution); for an import or an incremental import also its exit code, the tool and engine versions and the coverage counts. No resources and no messages.",
   "type": "object",

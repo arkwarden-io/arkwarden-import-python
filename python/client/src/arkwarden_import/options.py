@@ -77,6 +77,7 @@ class AwsOptions(TypedDict, total=False):
     owner_keys: list[str]
     parallel: int
     policy: list[str]
+    policy_fail_on: str
     policy_style: str
     profile: str
     query_types: list[str]
@@ -136,6 +137,7 @@ class AzureOptions(TypedDict, total=False):
     owner_keys: list[str]
     parallel: int
     policy: list[str]
+    policy_fail_on: str
     query_types: list[str]
     rate_limit: float
     regenerate: bool
@@ -485,6 +487,7 @@ class GoogleOptions(TypedDict, total=False):
     owner_keys: list[str]
     parallel: int
     policy: list[str]
+    policy_fail_on: str
     projects: list[str]
     query_types: list[str]
     rate_limit: float
@@ -545,6 +548,7 @@ class ImportAwsOptions(TypedDict, total=False):
     owner_keys: list[str]
     parallel: int
     policy: list[str]
+    policy_fail_on: str
     policy_style: str
     profile: str
     query_types: list[str]
@@ -604,6 +608,7 @@ class ImportAzureOptions(TypedDict, total=False):
     owner_keys: list[str]
     parallel: int
     policy: list[str]
+    policy_fail_on: str
     query_types: list[str]
     rate_limit: float
     regenerate: bool
@@ -661,6 +666,7 @@ class ImportGoogleOptions(TypedDict, total=False):
     owner_keys: list[str]
     parallel: int
     policy: list[str]
+    policy_fail_on: str
     projects: list[str]
     query_types: list[str]
     rate_limit: float
@@ -800,6 +806,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "owner_keys": ("owner-keys", "stringSlice"),
         "parallel": ("parallel", "int"),
         "policy": ("policy", "stringSlice"),
+        "policy_fail_on": ("policy-fail-on", "string"),
         "policy_style": ("policy-style", "string"),
         "profile": ("profile", "string"),
         "query_types": ("query-types", "stringSlice"),
@@ -856,6 +863,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "owner_keys": ("owner-keys", "stringSlice"),
         "parallel": ("parallel", "int"),
         "policy": ("policy", "stringSlice"),
+        "policy_fail_on": ("policy-fail-on", "string"),
         "query_types": ("query-types", "stringSlice"),
         "rate_limit": ("rate-limit", "float64"),
         "regenerate": ("regenerate", "bool"),
@@ -1175,6 +1183,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "owner_keys": ("owner-keys", "stringSlice"),
         "parallel": ("parallel", "int"),
         "policy": ("policy", "stringSlice"),
+        "policy_fail_on": ("policy-fail-on", "string"),
         "projects": ("projects", "stringSlice"),
         "query_types": ("query-types", "stringSlice"),
         "rate_limit": ("rate-limit", "float64"),
@@ -1232,6 +1241,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "owner_keys": ("owner-keys", "stringSlice"),
         "parallel": ("parallel", "int"),
         "policy": ("policy", "stringSlice"),
+        "policy_fail_on": ("policy-fail-on", "string"),
         "policy_style": ("policy-style", "string"),
         "profile": ("profile", "string"),
         "query_types": ("query-types", "stringSlice"),
@@ -1288,6 +1298,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "owner_keys": ("owner-keys", "stringSlice"),
         "parallel": ("parallel", "int"),
         "policy": ("policy", "stringSlice"),
+        "policy_fail_on": ("policy-fail-on", "string"),
         "query_types": ("query-types", "stringSlice"),
         "rate_limit": ("rate-limit", "float64"),
         "regenerate": ("regenerate", "bool"),
@@ -1342,6 +1353,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "owner_keys": ("owner-keys", "stringSlice"),
         "parallel": ("parallel", "int"),
         "policy": ("policy", "stringSlice"),
+        "policy_fail_on": ("policy-fail-on", "string"),
         "projects": ("projects", "stringSlice"),
         "query_types": ("query-types", "stringSlice"),
         "rate_limit": ("rate-limit", "float64"),

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://arkwarden-io.github.io/arkwarden-import/schemas/estate-v1.schema.json",
+  "$id": "https://raw.githubusercontent.com/arkwarden-io/arkwarden-import/main/schemas/estate-v1.schema.json",
   "title": "arkwarden-import estate ranking, version 1",
   "description": "What arkwarden-import estate prints with --format json: the resources discover listed, counted by what manages them (in total and for each scope: provider, account and region, or subscription or project), how whole the listing of each scope was, and the unmanaged resources ranked by what their type is, as many as --top keeps. Every key but those marked optional is always there: a coverage with nothing to count is null, and ranking, scopes and unmanaged_by_type are [] when empty, never null. Names and IDs are as the selection file has them; tags and attributes are never in it.",
   "type": "object",

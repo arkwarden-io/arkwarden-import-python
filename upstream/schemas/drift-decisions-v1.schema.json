@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://arkwarden-io.github.io/arkwarden-import/schemas/drift-decisions-v1.schema.json",
+  "$id": "https://raw.githubusercontent.com/arkwarden-io/arkwarden-import/main/schemas/drift-decisions-v1.schema.json",
   "title": "arkwarden-import drift decisions, version 1",
   "description": "The content of a decisions file, drift.yaml, which arkwarden-import drift --write-decisions writes and --decisions reads, read as JSON: which changes in the cloud to accept into the code, and which to keep. It holds the fingerprint of each change's values, never the values.",
   "type": "object",

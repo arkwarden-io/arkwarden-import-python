@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://arkwarden-io.github.io/arkwarden-import/schemas/selection-v1.schema.json",
+  "$id": "https://raw.githubusercontent.com/arkwarden-io/arkwarden-import/main/schemas/selection-v1.schema.json",
   "title": "arkwarden-import selection file, version 1",
   "description": "The YAML file arkwarden-import discover writes and import --selection reads: which of the listed resources to import. It has one entry per resource discover found, each included or not by the default rules, and rules that decide the resources without an entry. People edit it, so the document is YAML, validated as JSON.",
   "type": "object",

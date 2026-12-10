@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://arkwarden-io.github.io/arkwarden-import/schemas/drift-v1.schema.json",
+  "$id": "https://raw.githubusercontent.com/arkwarden-io/arkwarden-import/main/schemas/drift-v1.schema.json",
   "title": "arkwarden-import drift report, version 1",
   "description": "What arkwarden-import drift writes into _reports/drift.json: for each root checked, whether it could be, and each attribute or resource that changed in the cloud since the root's state recorded it, with the values (secrets as \"(sensitive value)\"), where the code sets the attribute, what was decided for the change and what became of it.",
   "type": "object",

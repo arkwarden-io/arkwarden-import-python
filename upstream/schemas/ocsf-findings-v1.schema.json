@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://arkwarden-io.github.io/arkwarden-import/schemas/ocsf-findings-v1.schema.json",
+  "$id": "https://raw.githubusercontent.com/arkwarden-io/arkwarden-import/main/schemas/ocsf-findings-v1.schema.json",
   "title": "arkwarden-import OCSF findings, version 1",
   "description": "The checks of the verification gate that failed or were skipped, as OCSF 1.9.0 Detection Finding events (class_uid 2004), one event for each check of each root, with the arkwarden-import iac extension's iac_source profile (schemas/ocsf/iac) for the root an import generated. It describes the subset of the OCSF class that arkwarden-import writes, not all of it. Only the check's name and its reason codes, never what a check says about an address or a value.",
   "type": "object",

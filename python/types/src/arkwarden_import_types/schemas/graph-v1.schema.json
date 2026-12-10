@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://arkwarden-io.github.io/arkwarden-import/schemas/graph-v1.schema.json",
+  "$id": "https://raw.githubusercontent.com/arkwarden-io/arkwarden-import/main/schemas/graph-v1.schema.json",
   "title": "arkwarden-import graph, version 1",
   "description": "What arkwarden-import export writes of how the imported resources fit together: a node for each imported resource, named as the inventory names it, and for each module call, named by its registry source alone; an edge for each reference the generated configuration writes between them. A node may also have the environment of its root, from the importer's environments, the address of the resource or module call (module.<name>), and the root it was generated in, as a path relative to the output directory, which redaction.addresses says were left as they are, hashed or dropped. No names, attributes or values. A producer that knows who can reach what (ArkWarden Graph; arkwarden-import export itself writes none) may add principal nodes, a principal named by its category and ID alone, and access edges (can_assume, can_read, can_write), each with the code of why it exists and how it was learned.",
   "type": "object",

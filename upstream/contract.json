@@ -255,6 +255,12 @@
         "persistent": true
       },
       {
+        "name": "policy-fail-on",
+        "type": "string",
+        "default": "never",
+        "persistent": true
+      },
+      {
         "name": "policy-style",
         "type": "string",
         "default": "jsonencode",
@@ -595,6 +601,12 @@
         "name": "policy",
         "type": "stringSlice",
         "default": "[]",
+        "persistent": true
+      },
+      {
+        "name": "policy-fail-on",
+        "type": "string",
+        "default": "never",
         "persistent": true
       },
       {
@@ -2455,6 +2467,12 @@
         "persistent": true
       },
       {
+        "name": "policy-fail-on",
+        "type": "string",
+        "default": "never",
+        "persistent": true
+      },
+      {
         "name": "projects",
         "type": "stringSlice",
         "default": "[]",
@@ -2815,6 +2833,12 @@
         "persistent": true
       },
       {
+        "name": "policy-fail-on",
+        "type": "string",
+        "default": "never",
+        "persistent": true
+      },
+      {
         "name": "policy-style",
         "type": "string",
         "default": "jsonencode",
@@ -3152,6 +3176,12 @@
         "persistent": true
       },
       {
+        "name": "policy-fail-on",
+        "type": "string",
+        "default": "never",
+        "persistent": true
+      },
+      {
         "name": "query-types",
         "type": "stringSlice",
         "default": "[]",
@@ -3474,6 +3504,12 @@
         "name": "policy",
         "type": "stringSlice",
         "default": "[]",
+        "persistent": true
+      },
+      {
+        "name": "policy-fail-on",
+        "type": "string",
+        "default": "never",
         "persistent": true
       },
       {
