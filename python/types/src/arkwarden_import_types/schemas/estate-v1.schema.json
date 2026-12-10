@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arkwarden-io.github.io/arkwarden-import/schemas/estate-v1.schema.json",
+  "title": "arkwarden-import estate ranking, version 1",
+  "description": "What arkwarden-import estate prints with --format json: the resources discover listed, counted by what manages them (in total and for each scope: provider, account and region, or subscription or project), how whole the listing of each scope was, and the unmanaged resources ranked by what their type is, as many as --top keeps. Every key but those marked optional is always there: a coverage with nothing to count is null, and ranking, scopes and unmanaged_by_type are [] when empty, never null. Names and IDs are as the selection file has them; tags and attributes are never in it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "totals", "unmanaged_by_tier", "scopes", "unmanaged_by_type", "ranking"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "totals": {"$ref": "#/$defs/counts"},
+    "unmanaged_by_tier": {"$ref": "#/$defs/tierCounts"},
+    "scopes": {"type": "array", "items": {"$ref": "#/$defs/scope"}},
+    "unmanaged_by_type": {"type": "array", "items": {"$ref": "#/$defs/typeCount"}},
+    "ranking": {"type": "array", "items": {"$ref": "#/$defs/ranked"}}
+  },
+  "$defs": {
+    "tier": {"enum": ["critical", "high", "medium", "low"]},
+    "count": {"type": "integer", "minimum": 0},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["listed", "managed", "other_iac", "unmanaged", "cloud_managed", "excluded", "coverage_percent"],
+      "properties": {
+        "listed": {"$ref": "#/$defs/count"},
+        "managed": {"$ref": "#/$defs/count"},
+        "other_iac": {"$ref": "#/$defs/count"},
+        "unmanaged": {"$ref": "#/$defs/count"},
+        "cloud_managed": {"$ref": "#/$defs/count"},
+        "excluded": {"$ref": "#/$defs/count"},
+        "coverage_percent": {"type": ["number", "null"], "minimum": 0, "maximum": 100}
+      }
+    },
+    "tierCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["critical", "high", "medium", "low"],
+      "properties": {
+        "critical": {"$ref": "#/$defs/count"},
+        "high": {"$ref": "#/$defs/count"},
+        "medium": {"$ref": "#/$defs/count"},
+        "low": {"$ref": "#/$defs/count"}
+      }
+    },
+    "listing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["complete", "partial", "unknown"]},
+        "unlisted_types": {"$ref": "#/$defs/count"}
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "listed", "managed", "other_iac", "unmanaged", "cloud_managed", "excluded", "coverage_percent", "unmanaged_by_tier", "listing"],
+      "properties": {
+        "scope": {"type": "string"},
+        "listed": {"$ref": "#/$defs/count"},
+        "managed": {"$ref": "#/$defs/count"},
+        "other_iac": {"$ref": "#/$defs/count"},
+        "unmanaged": {"$ref": "#/$defs/count"},
+        "cloud_managed": {"$ref": "#/$defs/count"},
+        "excluded": {"$ref": "#/$defs/count"},
+        "coverage_percent": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "unmanaged_by_tier": {"$ref": "#/$defs/tierCounts"},
+        "listing": {"$ref": "#/$defs/listing"}
+      }
+    },
+    "typeCount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "tier", "unmanaged"],
+      "properties": {
+        "type": {"type": "string"},
+        "tier": {"$ref": "#/$defs/tier"},
+        "unmanaged": {"$ref": "#/$defs/count"}
+      }
+    },
+    "ranked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rank", "type", "id", "tier", "score", "reasons"],
+      "properties": {
+        "rank": {"type": "integer", "minimum": 1},
+        "scope": {"type": "string"},
+        "type": {"type": "string"},
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "tier": {"$ref": "#/$defs/tier"},
+        "score": {"type": "integer", "minimum": 1},
+        "reasons": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}
