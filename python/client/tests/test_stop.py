@@ -159,8 +159,7 @@ def _alive_for(beat: Path) -> bool:
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="a Windows process tree")
-def test_on_windows_the_children_of_a_command_do_not_outlive_it(tmp_path, monkeypatch):
-    monkeypatch.setattr(proc_module, "GRACE", 1.0)
+def test_on_windows_the_children_of_a_command_do_not_outlive_it(tmp_path):
     beat = tmp_path / "beat"
     script = tmp_path / "parent.py"
     script.write_text(PARENT.format(child=CHILD))
@@ -170,8 +169,7 @@ def test_on_windows_the_children_of_a_command_do_not_outlive_it(tmp_path, monkey
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="a Windows process tree")
-async def test_on_windows_the_children_of_a_cancelled_command_do_not_outlive_it(tmp_path, monkeypatch):
-    monkeypatch.setattr(proc_module, "GRACE", 1.0)
+async def test_on_windows_the_children_of_a_cancelled_command_do_not_outlive_it(tmp_path):
     beat = tmp_path / "beat"
     script = tmp_path / "parent.py"
     script.write_text(PARENT.format(child=CHILD))
@@ -184,3 +182,135 @@ async def test_on_windows_the_children_of_a_cancelled_command_do_not_outlive_it(
     with pytest.raises(asyncio.CancelledError):
         await task
     assert not _alive_for(beat)
+
+
+# ------------------------------------------------------------------ closing stdin first
+
+# A stand-in that stops, as the binary does, when its stdin ends: it notes the variable it was given,
+# waits for the end of stdin, notes that it came and exits as it would on Ctrl-C.
+GRACEFUL = """#!/bin/sh
+if [ "$1" = version ]; then cat "$STUB_VERSION"; exit 0; fi
+echo "$ARKWARDEN_IMPORT_STOP_ON_STDIN_CLOSE" > "$STUB_ENVFILE"
+echo $$ > "$STUB_PIDFILE"
+cat > /dev/null
+echo closed > "$STUB_CLOSED"
+cat "$STUB_STDOUT"
+exit 130
+"""
+
+
+@pytest.fixture
+def graceful(stub, document):
+    """The stand-in that stops when its stdin ends, and the environment to run it with."""
+    stub.path.write_text(GRACEFUL)
+    env = stub.env(
+        stdout=document("report/interrupted.json"),
+        STUB_ENVFILE=str(stub.work / "env"),
+        STUB_PIDFILE=str(stub.work / "pid"),
+        STUB_CLOSED=str(stub.work / "closed"),
+    )
+    return stub, env
+
+
+@posix
+def test_a_command_over_its_time_gets_its_stdin_closed_before_it_is_signalled(graceful, monkeypatch):
+    stub, env = graceful
+    monkeypatch.setattr(proc_module, "GRACE", 5.0)
+    started = time.monotonic()
+    with pytest.raises(subprocess.TimeoutExpired):  # its stdin is a pipe that stays open: it would run on
+        Client("aws", binary=stub.path, env=env, timeout=0.5).import_()
+    assert (stub.work / "closed").read_text() == "closed\n"  # it saw the end of stdin, and was not signalled
+    assert time.monotonic() - started < 4  # and nothing waited for the grace period
+    assert (stub.work / "env").read_text() == "true\n"
+
+
+@posix
+async def test_an_async_command_over_its_time_gets_its_stdin_closed_first(graceful, monkeypatch):
+    stub, env = graceful
+    monkeypatch.setattr(proc_module, "GRACE", 5.0)
+    started = time.monotonic()
+    with pytest.raises(TimeoutError):
+        await AsyncClient("aws", binary=stub.path, env=env, timeout=0.5).import_()
+    assert (stub.work / "closed").read_text() == "closed\n"
+    assert time.monotonic() - started < 4
+
+
+@posix
+async def test_cancelling_an_async_command_gets_its_stdin_closed_first(graceful, monkeypatch):
+    stub, env = graceful
+    monkeypatch.setattr(proc_module, "GRACE", 5.0)
+    pidfile = stub.work / "pid"
+    task = asyncio.create_task(AsyncClient("aws", binary=stub.path, env=env).import_())
+    for _ in range(100):
+        if pidfile.exists():
+            break
+        await asyncio.sleep(0.05)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert (stub.work / "closed").read_text() == "closed\n"
+
+
+@posix
+def test_on_windows_a_command_that_stops_on_stdin_close_is_not_taskkilled(graceful, monkeypatch, windows):
+    stub, env = graceful
+    taskkill = FakeTaskkill()
+    monkeypatch.setattr(subprocess, "run", taskkill)
+    with pytest.raises(subprocess.TimeoutExpired):
+        Client("aws", binary=stub.path, env=env, timeout=0.5).import_()
+    assert (stub.work / "closed").exists() and taskkill.calls == []
+
+
+@posix
+def test_a_command_that_ignores_the_end_of_stdin_is_signalled_after_the_grace_period(stub, document):
+    started = time.monotonic()
+    with pytest.raises(subprocess.TimeoutExpired):
+        Client("aws", binary=stub.path, env=_sleeping(stub, document), timeout=0.5).import_()
+    assert time.monotonic() - started >= 1.5  # the timeout, then the grace period for stdin
+    assert _gone(int((stub.work / "pid").read_text()))
+
+
+ECHO_ENV = """#!/bin/sh
+if [ "$1" = version ]; then cat "$STUB_VERSION"; exit 0; fi
+echo "[$ARKWARDEN_IMPORT_STOP_ON_STDIN_CLOSE]"
+"""
+
+
+@posix
+@pytest.mark.parametrize(("args", "expected"), [(["services"], "[true]"), (["mcp"], "[]")])
+def test_the_binary_is_told_to_stop_on_stdin_close_except_for_mcp(stub, monkeypatch, args, expected):
+    monkeypatch.delenv("ARKWARDEN_IMPORT_STOP_ON_STDIN_CLOSE", raising=False)
+    stub.path.write_text(ECHO_ENV)
+    client = Client("aws", binary=stub.path, env={"STUB_VERSION": stub.env()["STUB_VERSION"]})
+    assert client.run(args).stdout.strip() == expected
+    assert client.command(" ".join(args)).stdout.strip() == expected
+
+
+@posix
+def test_the_caller_s_environment_cannot_unset_the_variable(stub, monkeypatch):
+    monkeypatch.setenv("ARKWARDEN_IMPORT_STOP_ON_STDIN_CLOSE", "false")
+    stub.path.write_text(ECHO_ENV)
+    client = Client("aws", binary=stub.path, env={"STUB_VERSION": stub.env()["STUB_VERSION"]})
+    assert client.run(["services"]).stdout.strip() == "[true]"
+
+
+@posix
+async def test_the_async_client_sets_the_variable_too(stub):
+    stub.path.write_text(ECHO_ENV)
+    env = {"STUB_VERSION": stub.env()["STUB_VERSION"]}
+    client = AsyncClient("aws", binary=stub.path, env=env)
+    assert (await client.run(["services"])).stdout.strip() == "[true]"
+    assert (await client.run(["mcp"])).stdout.strip() == "[]"
+
+
+STDIN_KIND = """#!/bin/sh
+if [ "$1" = version ]; then cat "$STUB_VERSION"; exit 0; fi
+if [ -p /dev/stdin ]; then echo pipe; else echo other; fi
+"""
+
+
+@posix
+def test_the_command_never_inherits_the_callers_stdin(stub):
+    stub.path.write_text(STDIN_KIND)
+    client = Client("aws", binary=stub.path, env={"STUB_VERSION": stub.env()["STUB_VERSION"]})
+    assert client.run(["services"]).stdout.strip() == "pipe"

@@ -108,3 +108,11 @@ def stub(tmp_path: Path) -> Stub:
 @pytest.fixture
 def document() -> Callable[[str], str]:
     return lambda name: (DOCUMENTS / name).read_text(encoding="utf-8")
+
+
+@pytest.fixture(autouse=True)
+def short_grace(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A command that is asked to stop gets a second, not ten, before it is ended."""
+    from arkwarden_import import process
+
+    monkeypatch.setattr(process, "GRACE", 1.0)
