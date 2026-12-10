@@ -44,8 +44,15 @@ PURE = ("types", "client")
 
 
 def read_wheel(path: Path) -> Files:
+    """Read a wheel. A name the archive holds twice is refused, since installers and this check
+    could each take a different one of the two."""
     with zipfile.ZipFile(path) as zf:
-        return {i.filename: (zf.read(i), (i.external_attr >> 16) & 0o777) for i in zf.infolist()}
+        infos = zf.infolist()
+        names = [i.filename for i in infos]
+        if len(names) != len(set(names)):
+            twice = sorted({n for n in names if names.count(n) > 1})
+            raise ValueError(f"{path.name}: holds {', '.join(twice)} more than once")
+        return {i.filename: (zf.read(i), (i.external_attr >> 16) & 0o777) for i in infos}
 
 
 def read_sdist(path: Path) -> tuple[Files, list[str]]:
@@ -57,6 +64,9 @@ def read_sdist(path: Path) -> tuple[Files, list[str]]:
                 continue
             if not member.isfile():
                 problems.append(f"{path.name}: {member.name} is not a regular file")
+                continue
+            if member.name in files:
+                problems.append(f"{path.name}: holds {member.name} more than once")
                 continue
             handle = tf.extractfile(member)
             assert handle is not None
@@ -130,7 +140,12 @@ def verify(wheels: Path, rebuilt: Path) -> list[str]:
     problems += [f"{n}: not a package of this release" for n in sorted({p.name for p in wheels.iterdir()} - expected)]
     for name in sorted(expected & {p.name for p in wheels.iterdir()}):
         if name.endswith(".whl"):
-            built, other = read_wheel(wheels / name), read_wheel(rebuilt / name)
+            try:
+                built = read_wheel(wheels / name)
+            except ValueError as err:
+                problems.append(str(err))
+                continue
+            other = read_wheel(rebuilt / name)
             problems += check_record(name, built)
         else:
             built, sdist_problems = read_sdist(wheels / name)
