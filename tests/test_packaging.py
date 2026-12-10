@@ -17,6 +17,7 @@ from pathlib import Path
 
 import fetch_release
 import pytest
+import smoke
 import verify_wheels
 from conftest import SCRIPTS, posix
 from pkgcommon import CLOUDS, PLATFORMS, archive_name, parse_version, sha256_file, unpack
@@ -356,6 +357,32 @@ def test_a_missing_or_extra_package_is_refused(fresh, rebuilt):
         "arkwarden_import_aws-0.1.0-py3-none-win_amd64.whl is missing",
         "arkwarden_import_aws-0.1.99-py3-none-any.whl: not a package of this release",
     ]
+
+
+# ------------------------------------------------------------------ the smoke test
+
+
+def test_the_smoke_test_installs_our_packages_from_the_files_it_is_given(packages):
+    chosen = smoke.local_packages(packages, "azure")
+    assert [p.name.split("-")[0] for p in chosen] == [
+        "arkwarden_import",
+        "arkwarden_import_types",
+        "arkwarden_import_azure",
+    ]
+    assert all(p.parent == packages for p in chosen)
+
+
+def test_the_smoke_test_stops_when_a_package_is_not_among_the_files_instead_of_looking_further(packages, tmp_path):
+    for file in packages.iterdir():
+        if "_google-" not in file.name:
+            (tmp_path / file.name).write_bytes(file.read_bytes())
+    with pytest.raises(SystemExit, match="arkwarden_import_google-"):
+        smoke.smoke_python(tmp_path, "google")
+
+
+@posix
+def test_the_smoke_test_runs_on_the_packages_that_were_built(packages):
+    smoke.smoke_python(packages, "aws")  # the packages from the files, their other dependencies from PyPI
 
 
 def test_the_checked_in_packages_agree_on_one_version():
