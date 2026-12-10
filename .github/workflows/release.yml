@@ -83,8 +83,9 @@ jobs:
           compression-level: 0
 
   # Build every package. This job holds no publish capability (no id-token, no environment, no
-  # token): whatever runs here, the dependency tree included, can only hand over files, which the
-  # jobs that publish check against the checksums computed here.
+  # token), but it installs the development requirements, so what it hands over is not trusted:
+  # verify-wheels rebuilds the packages from archives it verifies itself and compares them with
+  # what is made here, and the checksums computed here only tie what is published to what was checked.
   build:
     needs: fetch
     runs-on: ubuntu-latest
@@ -192,10 +193,46 @@ jobs:
             python3 scripts/smoke.py --wheels dist/python --cloud "$cloud"
           done
 
+  # Check what `build` made without trusting it: download the release's archives again and verify
+  # them as `fetch` does, rebuild every package from them and from this commit, and compare the
+  # files of each package, byte for byte, with the ones `build` made. The only thing installed is
+  # the build tooling, pinned with hashes (requirements-verify.txt), not the development
+  # requirements `build` installs.
+  verify-wheels:
+    needs: [fetch, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ needs.fetch.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Download and verify the archives again
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/fetch_release.py --version "$TAG" --out work/archives
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - name: Put the release's version in every package, as build did
+        run: python scripts/set_version.py "$TAG"
+      - run: pip install --require-hashes -r requirements-verify.txt
+      - name: Rebuild the packages and compare them with the built ones
+        run: python scripts/verify_wheels.py --version "$TAG" --archives work/archives --wheels dist/python
+
   # Everything below holds the publish capability, so it runs nothing from the repository or its
-  # dependencies: it checks the files against the checksums `build` made, and uploads them.
+  # dependencies: it checks the files against the checksums `build` made, and uploads them. It
+  # waits for verify-wheels, which checked those same files against the verified archives.
   publish-pypi:
-    needs: [build, smoke, smoke-musl]
+    needs: [build, smoke, smoke-musl, verify-wheels]
     if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
