@@ -14,7 +14,8 @@ concurrency:
 jobs:
   # The schemas, the command contract and the conformance cases are copies of the ones in
   # arkwarden-io/arkwarden-import, which is where a change to them lands first. They must be the
-  # same, byte for byte (see README.md).
+  # same, byte for byte (see README.md), as the revision upstream/UPSTREAM.json records: main moves
+  # ahead of what this repository packages, and that is not a difference to fail a pull request for.
   vendored:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -27,7 +28,29 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: python scripts/check-vendored
+      - name: Compare with the revision the files were copied from
+        run: |
+          ref=$(python3 -c 'import json; u = json.load(open("upstream/UPSTREAM.json")); print(u.get("commit") or u["tag"])')
+          python scripts/check-vendored --ref "$ref"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  # Whether arkwarden-import's main has moved on from the vendored files. Only a signal (the job
+  # never fails the run): the files are brought up to date when a release is to be packaged.
+  vendored-main:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: python scripts/check-vendored --ref main
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
