@@ -27,7 +27,7 @@ if result.outcome is Outcome.OK:
 - **Documents.** `result.report`, `result.drift`, `result.roots` (verify), `result.selection` (discover) and `result.document` (export) are the models of [`arkwarden-import-types`](https://pypi.org/project/arkwarden-import-types/), lenient to read: a key a newer release added is ignored.
 - **The contract.** Before the first command the client asks the binary for `version --format json` and refuses one whose `contract` it does not know (`UnsupportedContract`).
 - **asyncio.** `AsyncClient("aws")` has the same methods as coroutines; cancelling one stops the binary.
-- **Where the binary comes from.** `Client(binary=...)`, then `ARKWARDEN_IMPORT_BINARY`, then the installed package of the cloud, then `arkwarden-import` on `PATH`. Cloud credentials come from the usual chain of the environment the binary runs in; `env=` adds variables.
+- **Where the binary comes from.** `Client(binary=...)`, then `ARKWARDEN_IMPORT_BINARY`, then the installed package of the cloud, then `arkwarden-import` on `PATH` (never the command this package installs). A relative path in `binary=` or the variable is relative to the directory the client was created in, not to `cwd=`. Cloud credentials come from the usual chain of the environment the binary runs in; `env=` adds variables.
 
 The client downloads nothing and sends nothing anywhere. It needs Terraform or OpenTofu only as the binary does (see the ArkWarden Import docs).
 

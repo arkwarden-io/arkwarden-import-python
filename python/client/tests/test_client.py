@@ -214,6 +214,77 @@ def test_relative_path_entries_are_ignored(stub, monkeypatch):
         find_binary("google", env={"PATH": os.pathsep.join([".", ""])})
 
 
+SHIM = "#!/usr/bin/env python\nfrom arkwarden_import.__main__ import main\n"
+
+
+def _shim_dir(tmp_path: Path, name: str = "shim") -> Path:
+    """A directory with the command this package installs, as pip writes it."""
+    directory = tmp_path / name
+    directory.mkdir()
+    shim = directory / "arkwarden-import"
+    shim.write_text(SHIM)
+    shim.chmod(0o755)
+    return directory
+
+
+@posix
+def test_this_package_s_own_command_on_path_is_not_the_binary(stub, tmp_path):
+    shim = _shim_dir(tmp_path)
+    with pytest.raises(BinaryNotFound, match=r"pip install 'arkwarden-import\[azure\]'"):
+        find_binary("azure", env={"PATH": str(shim)})
+    # ... and the search goes on to the entries after it
+    assert find_binary("azure", env={"PATH": os.pathsep.join([str(shim), str(stub.work)])}) == str(stub.path)
+
+
+@posix
+def test_the_command_with_only_itself_on_path_says_what_to_install_and_ends(tmp_path):
+    shim = _shim_dir(tmp_path)
+    done = subprocess.run(
+        [sys.executable, "-m", "arkwarden_import", "import", "azure"],
+        capture_output=True,
+        text=True,
+        env={"PATH": str(shim), "HOME": str(tmp_path)},
+        timeout=60,
+    )
+    assert done.returncode == 2 and "pip install 'arkwarden-import[azure]'" in done.stderr
+
+
+@posix
+def test_the_command_refuses_to_start_itself_over_and_over(stub):
+    done = run_launcher(stub, "drift", ARKWARDEN_IMPORT_LAUNCHER_DEPTH="3")
+    assert done.returncode == 2 and "starts this command again" in done.stderr
+    assert stub.calls() == []
+    assert run_launcher(stub, "drift", ARKWARDEN_IMPORT_LAUNCHER_DEPTH="2").returncode == 0
+
+
+@posix
+@pytest.mark.parametrize("through", ["binary", "env"])
+def test_a_relative_binary_is_relative_to_the_caller_not_to_cwd(stub, tmp_path, monkeypatch, document, through):
+    caller, repo = tmp_path / "caller", tmp_path / "repo"
+    (caller / "tools").mkdir(parents=True)
+    (repo / "tools").mkdir(parents=True)
+    (caller / "tools" / "arkwarden-import").write_text(stub.path.read_text())
+    (caller / "tools" / "arkwarden-import").chmod(0o755)
+    planted = repo / "tools" / "arkwarden-import"
+    planted.write_text(f"#!/bin/sh\ntouch {tmp_path / 'planted-ran'}\nexit 0\n")
+    planted.chmod(0o755)
+    env = stub.env(stdout=document("report/sample.json"))
+    config = {"binary": "tools/arkwarden-import"} if through == "binary" else {}
+    if through == "env":
+        env["ARKWARDEN_IMPORT_BINARY"] = "./tools/arkwarden-import"
+    monkeypatch.chdir(caller)
+    client = Client("aws", env=env, cwd=repo, **config)
+    monkeypatch.chdir(tmp_path)  # the caller moving on does not move the binary
+    assert client.import_().outcome is Outcome.OK
+    assert not (tmp_path / "planted-ran").exists()
+
+
+def test_a_relative_binary_is_made_absolute_against_the_base_given(tmp_path):
+    assert find_binary("aws", binary="bin/x", base=tmp_path) == str(tmp_path / "bin" / "x")
+    assert find_binary("aws", env={"ARKWARDEN_IMPORT_BINARY": "../x"}, base=tmp_path / "a") == str(tmp_path / "x")
+    assert find_binary("aws", binary="arkwarden-import") == "arkwarden-import"  # a bare name is looked up on PATH
+
+
 def test_no_binary_says_what_to_install(tmp_path):
     with pytest.raises(BinaryNotFound, match=r"pip install 'arkwarden-import\[google\]'"):
         find_binary("google", env={"PATH": str(tmp_path)})
