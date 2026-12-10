@@ -44,16 +44,46 @@ def check_version(output: str, cloud: str) -> None:
     assert info["cloud"] == [cloud], info
 
 
+def pick(wheels: Path, pattern: str) -> Path:
+    found = sorted(wheels.glob(pattern))
+    if len(found) != 1:
+        raise SystemExit(f"want one file like {pattern} in {wheels}, found {[p.name for p in found]}")
+    return found[0]
+
+
+def local_packages(wheels: Path, cloud: str) -> list[Path]:
+    """The three packages to install for a cloud, from the directory: the client, the types and
+    the binary package of this machine."""
+    tags = ".".join(host().wheel_tags)
+    return [
+        pick(wheels, "arkwarden_import-*-py3-none-any.whl"),
+        pick(wheels, "arkwarden_import_types-*-py3-none-any.whl"),
+        pick(wheels, f"arkwarden_import_{cloud}-*-py3-none-{tags}.whl"),
+    ]
+
+
+# Run in the environment: every package of ours was installed from a file of the directory.
+CHECK_SOURCES = """
+import importlib.metadata as m, json, sys
+for name, wheel in zip(sys.argv[1::2], sys.argv[2::2]):
+    direct = m.distribution(name).read_text("direct_url.json")
+    assert direct and json.loads(direct)["url"].endswith("/" + wheel), (name, direct)
+"""
+
+
 def smoke_python(wheels: Path, cloud: str) -> None:
     with tempfile.TemporaryDirectory(prefix="ak-smoke-") as tmp:
         venv = Path(tmp) / "venv"
         run([sys.executable, "-m", "venv", str(venv)])
         bin_dir = venv / ("Scripts" if sys.platform == "win32" else "bin")
         python = bin_dir / ("python.exe" if sys.platform == "win32" else "python")
-        # The packages come from the directory only; their other dependencies from PyPI.
-        run(
-            [str(python), "-m", "pip", "install", "--quiet", "--find-links", str(wheels), f"arkwarden-import[{cloud}]"],
-        )
+        # Our packages are named by their files, so nothing but the directory can supply them (an
+        # index is not asked for a name that a file gives); their other dependencies come from PyPI.
+        packages = local_packages(wheels, cloud)
+        requirements = [f"{packages[0]}[{cloud}]", str(packages[1]), str(packages[2])]
+        run([str(python), "-m", "pip", "install", "--quiet", *requirements])
+        names = ["arkwarden-import", "arkwarden-import-types", f"arkwarden-import-{cloud}"]
+        run([str(python), "-c", CHECK_SOURCES, *[a for n, p in zip(names, packages, strict=True) for a in (n, p.name)]])
         launcher = bin_dir / ("arkwarden-import.exe" if sys.platform == "win32" else "arkwarden-import")
         check_version(run([str(launcher), "version", "--format", "json"]).stdout, cloud)
         code = (
