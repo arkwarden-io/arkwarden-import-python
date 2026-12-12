@@ -115,7 +115,10 @@ jobs:
       - name: Put the release's version in every package
         run: python scripts/set_version.py "$TAG"
       - name: Test, with this version
+        # The tests import the packages, so install them (after set_version, since the
+        # client pins the types at the release version). hatchling is already pinned above.
         run: |
+          pip install --no-build-isolation ./python/types ./python/client
           python scripts/generate.py --check
           (cd python/types && python -m pytest)
           (cd python/client && python -m pytest)
@@ -127,7 +130,7 @@ jobs:
           python -m build --no-isolation python/client --outdir dist/python
       - name: Check the packages
         run: |
-          pip install twine==6.2.0
+          pip install twine==7.0.0 # the version the publish action bundles; 6.x rejects metadata 2.5
           twine check --strict dist/python/*
           ls dist/python
       - name: Checksums
