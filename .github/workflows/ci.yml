@@ -68,7 +68,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install -r requirements-gen.txt
+      - run: pip install --require-hashes -r requirements-gen.txt
       - run: python scripts/generate.py --check
       - run: python scripts/set_version.py --check
 
@@ -89,7 +89,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install -r requirements-dev.txt -e python/types -e python/client
+      - run: |
+          pip install --require-hashes -r requirements-dev.txt
+          pip install --no-deps --no-build-isolation -e python/types -e python/client
       - run: ruff check .
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
       - run: python -m mypy
@@ -119,7 +121,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install -r requirements-dev.txt -e python/types -e python/client
+      - run: |
+          pip install --require-hashes -r requirements-dev.txt
+          pip install --no-deps --no-build-isolation -e python/types -e python/client
       - run: python -m pytest tests
 
   # The same cases through the binary and the Python client. The binary is built from the
@@ -156,7 +160,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install -r requirements-dev.txt -e python/types -e python/client
+      - run: |
+          pip install --require-hashes -r requirements-dev.txt
+          pip install --no-deps --no-build-isolation -e python/types -e python/client
       - name: Run the cases
         env:
           ARKWARDEN_IMPORT_BINARY: ${{ github.workspace }}/arkwarden-import

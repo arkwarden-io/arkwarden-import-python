@@ -21,7 +21,7 @@ once; it covers all your later pull requests.
 Python 3.11 or later. The commands are in the README's "Working on it". In short:
 
 ```sh
-python -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt
+python -m venv .venv && . .venv/bin/activate && pip install --require-hashes -r requirements-dev.txt && pip install --no-deps --no-build-isolation -e python/types -e python/client
 python scripts/generate.py                  # generated files are committed; CI fails on a difference
 python scripts/check-vendored
 (cd python/types && pytest) && (cd python/client && pytest) && pytest tests
