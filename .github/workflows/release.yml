@@ -130,7 +130,7 @@ jobs:
           python -m build --no-isolation python/client --outdir dist/python
       - name: Check the packages
         run: |
-          pip install twine==6.2.0
+          pip install twine==7.0.0 # the version the publish action bundles; 6.x rejects metadata 2.5
           twine check --strict dist/python/*
           ls dist/python
       - name: Checksums
