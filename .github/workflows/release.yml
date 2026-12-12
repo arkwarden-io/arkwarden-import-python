@@ -115,7 +115,10 @@ jobs:
       - name: Put the release's version in every package
         run: python scripts/set_version.py "$TAG"
       - name: Test, with this version
+        # As CI does: the tests import the packages, so install them (after set_version, since the
+        # client pins the types at the release version). hatchling is already pinned above.
         run: |
+          pip install --no-build-isolation -e python/types -e python/client
           python scripts/generate.py --check
           (cd python/types && python -m pytest)
           (cd python/client && python -m pytest)
