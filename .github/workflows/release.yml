@@ -16,7 +16,11 @@ name: release
 # Trusted publishing, so there is no token to keep: one trusted publisher on PyPI for each of
 # arkwarden-import, arkwarden-import-types and arkwarden-import-aws, -azure, -google, naming the
 # repository arkwarden-io/arkwarden-import-python, the workflow release.yml and the environment
-# `pypi`. A project that doesn't exist yet takes a "pending" publisher.
+# `pypi`. A project that doesn't exist yet takes a "pending" publisher, but PyPI accepts only one
+# pending publisher per repository, workflow and environment, so the very first upload of the
+# projects uses the PYPI_TOKEN secret instead (an account-wide token, set for that run only): then
+# add the trusted publisher on each new project and delete the secret. With PYPI_TOKEN empty, the
+# upload uses trusted publishing.
 
 on:
   workflow_dispatch:
@@ -266,11 +270,14 @@ jobs:
         with:
           packages-dir: stage/1-binaries
           skip-existing: true
+          password: ${{ secrets.PYPI_TOKEN }} # empty: trusted publishing
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: stage/2-types
           skip-existing: true
+          password: ${{ secrets.PYPI_TOKEN }} # empty: trusted publishing
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: stage/3-client
           skip-existing: true
+          password: ${{ secrets.PYPI_TOKEN }} # empty: trusted publishing
