@@ -94,6 +94,7 @@ class AwsOptions(TypedDict, total=False):
     services: list[str]
     skip: list[str]
     split_threshold: int
+    stop_on_stdin_close: bool
     tag: list[str]
     terraform_path: str
     untrusted_roots: bool
@@ -150,6 +151,7 @@ class AzureOptions(TypedDict, total=False):
     services: list[str]
     skip: list[str]
     split_threshold: int
+    stop_on_stdin_close: bool
     subscriptions: list[str]
     tag: list[str]
     terraform_path: str
@@ -166,6 +168,7 @@ class BootstrapOptions(TypedDict, total=False):
     lift_hashicorp_hold: bool
     min_release_age: str
     out: str
+    stop_on_stdin_close: bool
     verbose: bool
 
 
@@ -178,6 +181,7 @@ class CfnConvertOptions(TypedDict, total=False):
     out: str
     prevent_destroy: bool
     stack_name: str
+    stop_on_stdin_close: bool
     verbose: bool
 
 
@@ -240,6 +244,7 @@ class DiscoverAwsOptions(TypedDict, total=False):
     services: list[str]
     skip: list[str]
     split_threshold: int
+    stop_on_stdin_close: bool
     tag: list[str]
     terraform_path: str
     untrusted_roots: bool
@@ -299,6 +304,7 @@ class DiscoverAzureOptions(TypedDict, total=False):
     services: list[str]
     skip: list[str]
     split_threshold: int
+    stop_on_stdin_close: bool
     subscriptions: list[str]
     tag: list[str]
     terraform_path: str
@@ -361,6 +367,7 @@ class DiscoverGoogleOptions(TypedDict, total=False):
     services: list[str]
     skip: list[str]
     split_threshold: int
+    stop_on_stdin_close: bool
     tag: list[str]
     terraform_path: str
     untrusted_roots: bool
@@ -391,6 +398,7 @@ class DriftOptions(TypedDict, total=False):
     parallel: int
     root: list[str]
     rules: str
+    stop_on_stdin_close: bool
     terraform_path: str
     untrusted_roots: bool
     verbose: bool
@@ -408,6 +416,7 @@ class EstateOptions(TypedDict, total=False):
     scope: list[str]
     select_top: int
     selection: str
+    stop_on_stdin_close: bool
     top: int
     verbose: bool
 
@@ -437,6 +446,7 @@ class ExportOptions(TypedDict, total=False):
     schema: str
     selection: str
     started_at: str
+    stop_on_stdin_close: bool
     verbose: bool
 
 
@@ -448,6 +458,7 @@ class FoldOptions(TypedDict, total=False):
     lift_hashicorp_hold: bool
     min_release_age: str
     only: list[str]
+    stop_on_stdin_close: bool
     verbose: bool
 
 
@@ -501,6 +512,7 @@ class GoogleOptions(TypedDict, total=False):
     services: list[str]
     skip: list[str]
     split_threshold: int
+    stop_on_stdin_close: bool
     tag: list[str]
     terraform_path: str
     untrusted_roots: bool
@@ -565,6 +577,7 @@ class ImportAwsOptions(TypedDict, total=False):
     services: list[str]
     skip: list[str]
     split_threshold: int
+    stop_on_stdin_close: bool
     tag: list[str]
     terraform_path: str
     untrusted_roots: bool
@@ -621,6 +634,7 @@ class ImportAzureOptions(TypedDict, total=False):
     services: list[str]
     skip: list[str]
     split_threshold: int
+    stop_on_stdin_close: bool
     subscriptions: list[str]
     tag: list[str]
     terraform_path: str
@@ -680,6 +694,7 @@ class ImportGoogleOptions(TypedDict, total=False):
     services: list[str]
     skip: list[str]
     split_threshold: int
+    stop_on_stdin_close: bool
     tag: list[str]
     terraform_path: str
     untrusted_roots: bool
@@ -694,6 +709,7 @@ class McpOptions(TypedDict, total=False):
     lift_hashicorp_hold: bool
     min_release_age: str
     root: str
+    stop_on_stdin_close: bool
     verbose: bool
 
 
@@ -704,6 +720,7 @@ class PickOptions(TypedDict, total=False):
     min_release_age: str
     owner_keys: list[str]
     selection: str
+    stop_on_stdin_close: bool
     verbose: bool
 
 
@@ -715,6 +732,7 @@ class PolicyOptions(TypedDict, total=False):
     min_release_age: str
     policy: list[str]
     selection: str
+    stop_on_stdin_close: bool
     verbose: bool
 
 
@@ -725,6 +743,7 @@ class ReportOptions(TypedDict, total=False):
     lift_hashicorp_hold: bool
     min_release_age: str
     out: str
+    stop_on_stdin_close: bool
     verbose: bool
 
 
@@ -733,6 +752,7 @@ class ServicesOptions(TypedDict, total=False):
 
     lift_hashicorp_hold: bool
     min_release_age: str
+    stop_on_stdin_close: bool
     verbose: bool
 
 
@@ -753,6 +773,7 @@ class VerifyOptions(TypedDict, total=False):
     parallel: int
     policy: list[str]
     root: list[str]
+    stop_on_stdin_close: bool
     terraform_path: str
     untrusted_roots: bool
     verbose: bool
@@ -764,6 +785,7 @@ class VersionOptions(TypedDict, total=False):
     format: str
     lift_hashicorp_hold: bool
     min_release_age: str
+    stop_on_stdin_close: bool
     verbose: bool
 
 
@@ -823,6 +845,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "services": ("services", "stringSlice"),
         "skip": ("skip", "stringSlice"),
         "split_threshold": ("split-threshold", "int"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "tag": ("tag", "stringArray"),
         "terraform_path": ("terraform-path", "string"),
         "untrusted_roots": ("untrusted-roots", "bool"),
@@ -876,6 +899,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "services": ("services", "stringSlice"),
         "skip": ("skip", "stringSlice"),
         "split_threshold": ("split-threshold", "int"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "subscriptions": ("subscriptions", "stringSlice"),
         "tag": ("tag", "stringArray"),
         "terraform_path": ("terraform-path", "string"),
@@ -889,6 +913,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "min_release_age": ("min-release-age", "duration"),
         "out": ("out", "string"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "verbose": ("verbose", "bool"),
     },
     "cfn convert": {
@@ -898,6 +923,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "out": ("out", "string"),
         "prevent_destroy": ("prevent-destroy", "bool"),
         "stack_name": ("stack-name", "string"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "verbose": ("verbose", "bool"),
     },
     "discover aws": {
@@ -957,6 +983,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "services": ("services", "stringSlice"),
         "skip": ("skip", "stringSlice"),
         "split_threshold": ("split-threshold", "int"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "tag": ("tag", "stringArray"),
         "terraform_path": ("terraform-path", "string"),
         "untrusted_roots": ("untrusted-roots", "bool"),
@@ -1013,6 +1040,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "services": ("services", "stringSlice"),
         "skip": ("skip", "stringSlice"),
         "split_threshold": ("split-threshold", "int"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "subscriptions": ("subscriptions", "stringSlice"),
         "tag": ("tag", "stringArray"),
         "terraform_path": ("terraform-path", "string"),
@@ -1072,6 +1100,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "services": ("services", "stringSlice"),
         "skip": ("skip", "stringSlice"),
         "split_threshold": ("split-threshold", "int"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "tag": ("tag", "stringArray"),
         "terraform_path": ("terraform-path", "string"),
         "untrusted_roots": ("untrusted-roots", "bool"),
@@ -1099,6 +1128,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "parallel": ("parallel", "int"),
         "root": ("root", "stringArray"),
         "rules": ("rules", "file"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "terraform_path": ("terraform-path", "string"),
         "untrusted_roots": ("untrusted-roots", "bool"),
         "verbose": ("verbose", "bool"),
@@ -1113,6 +1143,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "scope": ("scope", "stringSlice"),
         "select_top": ("select-top", "int"),
         "selection": ("selection", "string"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "top": ("top", "int"),
         "verbose": ("verbose", "bool"),
     },
@@ -1139,6 +1170,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "schema": ("schema", "string"),
         "selection": ("selection", "string"),
         "started_at": ("started-at", "string"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "verbose": ("verbose", "bool"),
     },
     "fold": {
@@ -1147,6 +1179,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "min_release_age": ("min-release-age", "duration"),
         "only": ("only", "stringSlice"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "verbose": ("verbose", "bool"),
     },
     "google": {
@@ -1197,6 +1230,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "services": ("services", "stringSlice"),
         "skip": ("skip", "stringSlice"),
         "split_threshold": ("split-threshold", "int"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "tag": ("tag", "stringArray"),
         "terraform_path": ("terraform-path", "string"),
         "untrusted_roots": ("untrusted-roots", "bool"),
@@ -1258,6 +1292,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "services": ("services", "stringSlice"),
         "skip": ("skip", "stringSlice"),
         "split_threshold": ("split-threshold", "int"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "tag": ("tag", "stringArray"),
         "terraform_path": ("terraform-path", "string"),
         "untrusted_roots": ("untrusted-roots", "bool"),
@@ -1311,6 +1346,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "services": ("services", "stringSlice"),
         "skip": ("skip", "stringSlice"),
         "split_threshold": ("split-threshold", "int"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "subscriptions": ("subscriptions", "stringSlice"),
         "tag": ("tag", "stringArray"),
         "terraform_path": ("terraform-path", "string"),
@@ -1367,6 +1403,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "services": ("services", "stringSlice"),
         "skip": ("skip", "stringSlice"),
         "split_threshold": ("split-threshold", "int"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "tag": ("tag", "stringArray"),
         "terraform_path": ("terraform-path", "string"),
         "untrusted_roots": ("untrusted-roots", "bool"),
@@ -1378,6 +1415,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "min_release_age": ("min-release-age", "duration"),
         "root": ("root", "string"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "verbose": ("verbose", "bool"),
     },
     "pick": {
@@ -1385,6 +1423,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "min_release_age": ("min-release-age", "duration"),
         "owner_keys": ("owner-keys", "stringSlice"),
         "selection": ("selection", "string"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "verbose": ("verbose", "bool"),
     },
     "policy": {
@@ -1393,6 +1432,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "min_release_age": ("min-release-age", "duration"),
         "policy": ("policy", "stringSlice"),
         "selection": ("selection", "string"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "verbose": ("verbose", "bool"),
     },
     "report": {
@@ -1400,11 +1440,13 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "min_release_age": ("min-release-age", "duration"),
         "out": ("out", "string"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "verbose": ("verbose", "bool"),
     },
     "services": {
         "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "min_release_age": ("min-release-age", "duration"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "verbose": ("verbose", "bool"),
     },
     "verify": {
@@ -1422,6 +1464,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "parallel": ("parallel", "int"),
         "policy": ("policy", "stringSlice"),
         "root": ("root", "stringArray"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "terraform_path": ("terraform-path", "string"),
         "untrusted_roots": ("untrusted-roots", "bool"),
         "verbose": ("verbose", "bool"),
@@ -1430,6 +1473,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "format": ("format", "string"),
         "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "min_release_age": ("min-release-age", "duration"),
+        "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "verbose": ("verbose", "bool"),
     },
 }
