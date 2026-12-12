@@ -39,7 +39,7 @@ A change to a schema, to the contract or to a conformance case lands in arkwarde
 ## Working on it
 
 ```sh
-python -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt
+python -m venv .venv && . .venv/bin/activate && pip install --require-hashes -r requirements-dev.txt && pip install --no-deps --no-build-isolation -e python/types -e python/client
 
 python scripts/sync_upstream.py --checkout ../arkwarden-import   # or --release v0.1.0
 python scripts/generate.py

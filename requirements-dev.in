@@ -1,0 +1,22 @@
+# What the tests, checks and release build need. Compiled with hashes into requirements-dev.txt:
+#   uv pip compile --generate-hashes --universal --python-version 3.11 requirements-dev.in -o requirements-dev.txt
+# Install the two packages after it with --no-deps (their runtime dependencies are below,
+# so they are hashed too): pip install --no-deps --no-build-isolation -e python/types -e python/client
+-r requirements-gen.in
+pytest==9.2.0
+pytest-asyncio==1.5.0
+mypy==2.4.1
+ruff==0.17.6
+build==1.6.1
+hatchling==1.33.0
+# hatchling needs it for an editable install without build isolation.
+editables
+# The version pypa/gh-action-pypi-publish bundles; twine 6.x rejects metadata 2.5.
+twine==7.0.0
+types-PyYAML==6.0.12.20261122
+types-jsonschema==4.26.0.20261006
+# The packages' runtime dependencies, with the ranges their pyproject.toml files declare.
+pydantic>=2.7,<3
+jsonschema>=4.21,<5
+PyYAML>=6,<7
+typing-extensions>=4.7
