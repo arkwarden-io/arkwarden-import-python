@@ -23,6 +23,13 @@
         "persistent": true
       },
       {
+        "name": "stop-on-stdin-close",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
         "name": "verbose",
         "type": "bool",
         "default": "false",

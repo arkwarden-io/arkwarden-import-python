@@ -1,8 +1,8 @@
 {
   "source": "checkout",
-  "commit": "7d19bedee3ebb8bbdb4750a05e3b379279ab5c509830d7cc288378cb1fc82af8",
+  "commit": "f4198f025cfee7e03bfafa50e459359f0bd8f097b3e4fda8afae3f8794304e8e",
   "files": {
-    "contract.json": "a13501209a4c524c6f2642caa72fd2fe7fd4267874f83c9bedd4d0628513439c",
+    "contract.json": "4e7e2fed5452d5a17748f3556c0cff9c0dd38f32dbc38e649ea8e9c604c4d5e3",
     "schemas/drift-decisions-v1.schema.json": "6237cd60a13e8a821fcd88918353488a658cabca353af0cf089b87548507b79f",
     "schemas/drift-summary-v1.schema.json": "236bae09bb850793e32afe01f1d399ded0cd1c5e13935dbc8ce07af80591365c",
     "schemas/drift-v1.schema.json": "c0534d79255df0d046e07326b5eb400059fbd95e1fea94db6927b994c41b7427",
