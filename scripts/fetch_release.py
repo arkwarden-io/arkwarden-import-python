@@ -12,8 +12,8 @@ GitHub CLI, then checks:
    workflow of arkwarden-io/arkwarden-import (the identity docs/install.md of
    the release gives);
 2. every archive against the signed checksums;
-3. the build provenance of every archive (`gh attestation verify`), unless
-   --skip-attestations is given.
+3. the build provenance of every archive (`gh attestation verify`, from the release
+   workflow only), unless --skip-attestations is given.
 
 It stops at the first failure and leaves nothing it has not checked in --out.
 No binary is built here.
@@ -32,6 +32,23 @@ from pkgcommon import CLOUDS, PLATFORMS, RELEASE_REPO, archive_name, parse_versi
 
 IDENTITY = f"https://github.com/{RELEASE_REPO}/.github/workflows/release.yml@refs/heads/main"
 ISSUER = "https://token.actions.githubusercontent.com"
+
+
+def attestation_command(archive: Path, repo: str) -> list[str]:
+    """`gh attestation verify` for one archive, accepted only from the release workflow of `repo`.
+
+    --repo alone accepts an attestation made by any workflow of the repository; naming the signer
+    workflow means only the release workflow's provenance counts."""
+    return [
+        "gh",
+        "attestation",
+        "verify",
+        str(archive),
+        "--repo",
+        repo,
+        "--signer-workflow",
+        f"{repo}/.github/workflows/release.yml",
+    ]
 
 
 def run(cmd: list[str]) -> None:
@@ -102,7 +119,7 @@ def main() -> int:
 
         if not args.skip_attestations:
             for name in wanted:
-                run(["gh", "attestation", "verify", str(stage / name), "--repo", args.repo])
+                run(attestation_command(stage / name, args.repo))
 
         args.out.mkdir(parents=True, exist_ok=True)
         for name in [*wanted, sums_name, f"{sums_name}.sigstore.json"]:
