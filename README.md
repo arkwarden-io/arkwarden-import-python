@@ -1,8 +1,13 @@
 # ArkWarden Import for Python
 
-**Not published yet.** The packages below are not on PyPI today, so `pip install` and `pipx run` will not find them. They are published after the first ArkWarden Import release is built into them. Until then, download the binary from the [ArkWarden Import releases](https://github.com/arkwarden-io/arkwarden-import/releases).
+Published on PyPI since version 0.1.2. Install the client with the binary for your cloud, or run it without installing:
 
-[ArkWarden Import](https://github.com/arkwarden-io/arkwarden-import) as Python packages (planned for PyPI): the signed release binary in wheels, and a typed client that runs it and reads what it writes. This repository has no product logic. It builds the packages from a release, and generates the types from that release's JSON Schemas and command contract. The npm packages are built in [arkwarden-import-typescript](https://github.com/arkwarden-io/arkwarden-import-typescript).
+```sh
+pip install "arkwarden-import[aws]"      # or [azure], [google]
+pipx run "arkwarden-import[aws]" discover aws
+```
+
+[ArkWarden Import](https://github.com/arkwarden-io/arkwarden-import) as Python packages on PyPI: the signed release binary in wheels, and a typed client that runs it and reads what it writes. This repository has no product logic. It builds the packages from a release, and generates the types from that release's JSON Schemas and command contract. The npm packages are built in [arkwarden-import-typescript](https://github.com/arkwarden-io/arkwarden-import-typescript).
 
 | Layer | PyPI | Licence |
 |---|---|---|
