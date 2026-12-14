@@ -27,6 +27,8 @@ python scripts/check-vendored
 (cd python/types && pytest) && (cd python/client && pytest) && pytest tests
 ```
 
+The `version` in the `pyproject.toml` files on `main` is a placeholder (`0.1.0`, and the client pins the types at that version), not the version last published: the release workflow runs `scripts/set_version.py` and stamps the version of the Import release it packages. To install a checkout at a published version, run `python scripts/set_version.py v0.1.2` (the tag you want) first, and don't commit the result.
+
 Never edit the vendored files (`upstream/`, `conformance/`) by hand.
 
 ## Licence
