@@ -75,6 +75,19 @@ def test_the_signed_checksums_are_read_and_compared(tmp_path):
     assert "not in the signed" in (fetch_release.check_archives(tmp_path, sums, ["c.tar.gz"]) or "")
 
 
+def test_provenance_is_accepted_only_from_the_release_workflow(tmp_path):
+    cmd = fetch_release.attestation_command(tmp_path / "a.tar.gz", "arkwarden-io/arkwarden-import")
+    assert cmd[:3] == ["gh", "attestation", "verify"]
+    assert cmd[cmd.index("--repo") + 1] == "arkwarden-io/arkwarden-import"
+    assert cmd[cmd.index("--signer-workflow") + 1] == "arkwarden-io/arkwarden-import/.github/workflows/release.yml"
+
+
+def test_the_release_workflow_publishes_with_trusted_publishing_only():
+    text = (SCRIPTS.parent / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    assert "PYPI_TOKEN" not in text and "password:" not in text
+    assert text.count("pypa/gh-action-pypi-publish@") == text.count("attestations: true") == 3
+
+
 # ------------------------------------------------------------------ archives
 
 
