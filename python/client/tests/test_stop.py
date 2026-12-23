@@ -158,8 +158,7 @@ def _alive_for(beat: Path) -> bool:
     return beat.stat().st_size != before
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="a Windows process tree")
-def test_on_windows_the_children_of_a_command_do_not_outlive_it(tmp_path):
+def test_the_children_of_a_command_do_not_outlive_it(tmp_path):
     beat = tmp_path / "beat"
     script = tmp_path / "parent.py"
     script.write_text(PARENT.format(child=CHILD))
@@ -168,8 +167,7 @@ def test_on_windows_the_children_of_a_command_do_not_outlive_it(tmp_path):
     assert beat.exists() and not _alive_for(beat)
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="a Windows process tree")
-async def test_on_windows_the_children_of_a_cancelled_command_do_not_outlive_it(tmp_path):
+async def test_the_children_of_a_cancelled_command_do_not_outlive_it(tmp_path):
     beat = tmp_path / "beat"
     script = tmp_path / "parent.py"
     script.write_text(PARENT.format(child=CHILD))
@@ -182,6 +180,34 @@ async def test_on_windows_the_children_of_a_cancelled_command_do_not_outlive_it(
     with pytest.raises(asyncio.CancelledError):
         await task
     assert not _alive_for(beat)
+
+
+# A command that stops when its stdin ends, as the binary does, but leaves the process it started.
+LEAVES_ITS_CHILD = """
+import subprocess, sys
+subprocess.Popen([sys.executable, "-c", {child!r}, sys.argv[1]], stdin=subprocess.DEVNULL)
+sys.stdin.read()
+"""
+
+
+@posix
+def test_what_a_stopped_command_leaves_behind_is_ended(tmp_path):
+    beat = tmp_path / "beat"
+    script = tmp_path / "parent.py"
+    script.write_text(LEAVES_ITS_CHILD.format(child=CHILD))
+    with pytest.raises(subprocess.TimeoutExpired):
+        proc_module.run_sync(sys.executable, [str(script), str(beat)], timeout=2)
+    assert beat.exists() and not _alive_for(beat)
+
+
+@posix
+async def test_what_a_cancelled_command_leaves_behind_is_ended(tmp_path):
+    beat = tmp_path / "beat"
+    script = tmp_path / "parent.py"
+    script.write_text(LEAVES_ITS_CHILD.format(child=CHILD))
+    with pytest.raises(TimeoutError):
+        await proc_module.run_async(sys.executable, [str(script), str(beat)], timeout=2)
+    assert beat.exists() and not _alive_for(beat)
 
 
 # ------------------------------------------------------------------ closing stdin first
