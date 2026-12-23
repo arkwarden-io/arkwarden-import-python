@@ -10,6 +10,22 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class Provider(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    source: Annotated[str, Field(max_length=200, min_length=1)]
+    version: Annotated[str, Field(max_length=64, min_length=1)]
+
+
+class CloudAccount(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    provider: Literal["AWS", "Azure", "GCP"] | str
+    account_uid: Annotated[str, Field(max_length=256, min_length=1)]
+
+
 class Component(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
@@ -72,6 +88,10 @@ class Run(BaseModel):
         str,
         Field(pattern="^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"),
     ]
+    cloud_accounts: Annotated[list[CloudAccount], Field(max_length=1000, min_length=1)]
+    """
+    The cloud accounts, subscriptions or projects the document is about, by provider and ID, at least one: what a control plane holds to the plan limit on cloud accounts. They are the accounts of the roots the run, the gate or the drift check covers.
+    """
     request_id: Annotated[str | None, Field(pattern="^[A-Za-z0-9._:-]{1,128}$")] = None
     command: Literal["import", "incremental", "drift", "discover", "verify"] | str
     exit_code: Annotated[int | None, Field(ge=0, le=255)] = None
@@ -87,6 +107,10 @@ class Run(BaseModel):
     tool: Component | None = None
     engine: Component | None = None
     coverage: Counts | None = None
+    providers: Annotated[list[Provider] | None, Field(max_length=50)] = None
+    """
+    The provider releases the run's own terraform or tofu init selected, from the .terraform.lock.hcl of its roots (not the constraints in required_providers): the source address and the version, sorted by source and then version, without repeats. Left out when no lock file was found or none could be read.
+    """
     failure_codes: (
         list[
             Literal[

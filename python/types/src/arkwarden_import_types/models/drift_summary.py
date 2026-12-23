@@ -18,6 +18,14 @@ class Redaction(BaseModel):
     hash_alg: Literal["hmac-sha256"]
 
 
+class CloudAccount(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    provider: Literal["AWS", "Azure", "GCP"] | str
+    account_uid: Annotated[str, Field(max_length=256, min_length=1)]
+
+
 class Outcomes(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
@@ -75,6 +83,10 @@ class DriftSummary(BaseModel):
         str,
         Field(pattern="^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"),
     ]
+    cloud_accounts: Annotated[list[CloudAccount], Field(max_length=1000, min_length=1)]
+    """
+    The cloud accounts, subscriptions or projects the document is about, by provider and ID, at least one: what a control plane holds to the plan limit on cloud accounts. They are the accounts of the roots the run, the gate or the drift check covers.
+    """
     generated_at: Annotated[
         str, Field(pattern="^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
     ]

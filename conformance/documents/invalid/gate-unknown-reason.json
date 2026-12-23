@@ -35,5 +35,11 @@
         "not_run"
       ]
     }
+  ],
+  "cloud_accounts": [
+    {
+      "provider": "AWS",
+      "account_uid": "1"
+    }
   ]
 }

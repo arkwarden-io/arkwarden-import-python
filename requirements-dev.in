@@ -6,7 +6,7 @@
 pytest==9.2.0
 pytest-asyncio==1.5.0
 mypy==2.4.1
-ruff==0.17.6
+ruff==0.17.7
 build==1.6.1
 hatchling==1.33.0
 # hatchling needs it for an editable install without build isolation.
