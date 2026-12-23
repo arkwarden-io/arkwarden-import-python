@@ -33,5 +33,11 @@
   ],
   "attribution": {
     "entry_point": "cli"
-  }
+  },
+  "cloud_accounts": [
+    {
+      "provider": "AWS",
+      "account_uid": "1"
+    }
+  ]
 }

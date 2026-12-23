@@ -93,5 +93,11 @@
   "redaction": {
     "addresses": "plain",
     "hash_alg": "hmac-sha256"
-  }
+  },
+  "cloud_accounts": [
+    {
+      "provider": "AWS",
+      "account_uid": "123"
+    }
+  ]
 }
