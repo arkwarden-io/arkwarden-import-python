@@ -9,6 +9,7 @@ import contextlib
 import inspect
 import ntpath
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -56,6 +57,18 @@ def _close_stdin(proc: subprocess.Popen[bytes]) -> None:
 
 def _windows() -> bool:
     return sys.platform == "win32"
+
+
+def _signal_group(pid: int, *, kill: bool = False) -> None:
+    """POSIX: send SIGTERM, or SIGKILL, to the command and the processes it started.
+
+    The command leads a session, and so a process group, of its own, whose id is its pid. A group
+    that has ended already is no error, nor is one macOS refuses to signal because only its ended,
+    unreaped command is left.
+    """
+    if sys.platform != "win32":
+        with contextlib.suppress(ProcessLookupError, PermissionError):
+            os.killpg(pid, signal.SIGKILL if kill else signal.SIGTERM)
 
 
 def _taskkill(pid: int) -> bool:
@@ -116,6 +129,7 @@ def run_sync(
             stderr=subprocess.PIPE,
             env=_environment(env, graceful),
             cwd=cwd,
+            start_new_session=not _windows(),
         )
     except FileNotFoundError as err:
         raise BinaryNotFound(f"cannot run {binary}: {err}") from err
@@ -162,8 +176,10 @@ def _stop_sync(proc: subprocess.Popen[bytes], graceful: bool) -> None:
     """Stop the command: close its stdin and give it the grace period, then end it.
 
     The binary takes the end of its stdin as Ctrl-C and writes its report. If it does not stop, or is
-    an older one that ignores that, it is sent SIGTERM and killed after another grace period. On
-    Windows, where nothing can send it Ctrl-C, it is ended then with the processes it started.
+    an older one that ignores that, its process group is sent SIGTERM, and SIGKILL after another
+    grace period, which ends the processes it started too. What is left of the group once the command
+    has stopped is killed. On Windows, where nothing can send it Ctrl-C, it is ended then with the
+    processes it started.
     """
     if proc.poll() is not None:
         return
@@ -171,6 +187,8 @@ def _stop_sync(proc: subprocess.Popen[bytes], graceful: bool) -> None:
         _close_stdin(proc)
         try:
             proc.wait(timeout=GRACE)
+            if not _windows():
+                _signal_group(proc.pid, kill=True)
             return
         except subprocess.TimeoutExpired:
             pass
@@ -178,13 +196,11 @@ def _stop_sync(proc: subprocess.Popen[bytes], graceful: bool) -> None:
         _kill_tree(proc)
         proc.wait()
         return
-    with contextlib.suppress(ProcessLookupError, OSError):
-        proc.terminate()
-    try:
+    _signal_group(proc.pid)
+    with contextlib.suppress(subprocess.TimeoutExpired):
         proc.wait(timeout=GRACE)
-    except subprocess.TimeoutExpired:
-        proc.kill()
-        proc.wait()
+    _signal_group(proc.pid, kill=True)
+    proc.wait()
 
 
 def _stop_soon(proc: subprocess.Popen[bytes], graceful: bool) -> None:
@@ -202,6 +218,8 @@ async def _stop_async(proc: asyncio.subprocess.Process, graceful: bool) -> None:
         _close_async_stdin(proc)
         try:
             await asyncio.wait_for(proc.wait(), GRACE)
+            if not _windows():
+                _signal_group(proc.pid, kill=True)
             return
         except TimeoutError:
             pass
@@ -211,13 +229,11 @@ async def _stop_async(proc: asyncio.subprocess.Process, graceful: bool) -> None:
                 proc.kill()
         await proc.wait()
         return
-    with contextlib.suppress(ProcessLookupError):
-        proc.terminate()
-    try:
+    _signal_group(proc.pid)
+    with contextlib.suppress(TimeoutError):
         await asyncio.wait_for(proc.wait(), GRACE)
-    except TimeoutError:
-        proc.kill()
-        await proc.wait()
+    _signal_group(proc.pid, kill=True)
+    await proc.wait()
 
 
 def _close_async_stdin(proc: asyncio.subprocess.Process) -> None:
@@ -246,6 +262,7 @@ async def run_async(
             stderr=asyncio.subprocess.PIPE,
             env=_environment(env, graceful),
             cwd=cwd,
+            start_new_session=not _windows(),
         )
     except FileNotFoundError as err:
         raise BinaryNotFound(f"cannot run {binary}: {err}") from err
