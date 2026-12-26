@@ -6,14 +6,14 @@
 pytest==9.2.0
 pytest-asyncio==1.5.0
 mypy==2.5.0
-ruff==0.17.7
+ruff==0.17.8
 build==1.6.1
 hatchling==1.33.0
 # hatchling needs it for an editable install without build isolation.
 editables
 # The version pypa/gh-action-pypi-publish bundles; twine 6.x rejects metadata 2.5.
 twine==7.0.0
-types-PyYAML==6.0.12.20261216
+types-PyYAML==6.0.12.20261217
 types-jsonschema==4.26.0.20261006
 # The packages' runtime dependencies, with the ranges their pyproject.toml files declare.
 pydantic>=2.7,<3
