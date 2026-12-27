@@ -60,6 +60,7 @@ class AwsOptions(TypedDict, total=False):
     force_unlock: bool
     format: str
     id: list[str]
+    ignore: str
     imports_in_modules: bool
     include_owned: bool
     incremental: bool
@@ -78,7 +79,10 @@ class AwsOptions(TypedDict, total=False):
     parallel: int
     policy: list[str]
     policy_fail_on: str
+    policy_fail_on_unjudged: bool
+    policy_preview: bool
     policy_style: str
+    print_accounts: bool
     profile: str
     query_types: list[str]
     rate_limit: float
@@ -121,6 +125,7 @@ class AzureOptions(TypedDict, total=False):
     force_unlock: bool
     format: str
     id: list[str]
+    ignore: str
     imports_in_modules: bool
     include_owned: bool
     incremental: bool
@@ -139,6 +144,9 @@ class AzureOptions(TypedDict, total=False):
     parallel: int
     policy: list[str]
     policy_fail_on: str
+    policy_fail_on_unjudged: bool
+    policy_preview: bool
+    print_accounts: bool
     query_types: list[str]
     rate_limit: float
     regenerate: bool
@@ -209,6 +217,7 @@ class DiscoverAwsOptions(TypedDict, total=False):
     force_unlock: bool
     format: str
     id: list[str]
+    ignore: str
     imports_in_modules: bool
     include_owned: bool
     incremental: bool
@@ -227,7 +236,9 @@ class DiscoverAwsOptions(TypedDict, total=False):
     parallel: int
     pick: bool
     policy: list[str]
+    policy_exclude: str
     policy_style: str
+    print_accounts: bool
     profile: str
     query_types: list[str]
     rate_limit: float
@@ -273,6 +284,7 @@ class DiscoverAzureOptions(TypedDict, total=False):
     force_unlock: bool
     format: str
     id: list[str]
+    ignore: str
     imports_in_modules: bool
     include_owned: bool
     incremental: bool
@@ -291,6 +303,8 @@ class DiscoverAzureOptions(TypedDict, total=False):
     parallel: int
     pick: bool
     policy: list[str]
+    policy_exclude: str
+    print_accounts: bool
     query_types: list[str]
     rate_limit: float
     regenerate: bool
@@ -335,6 +349,7 @@ class DiscoverGoogleOptions(TypedDict, total=False):
     force_unlock: bool
     format: str
     id: list[str]
+    ignore: str
     imports_in_modules: bool
     include_owned: bool
     incremental: bool
@@ -353,6 +368,8 @@ class DiscoverGoogleOptions(TypedDict, total=False):
     parallel: int
     pick: bool
     policy: list[str]
+    policy_exclude: str
+    print_accounts: bool
     projects: list[str]
     query_types: list[str]
     rate_limit: float
@@ -481,6 +498,7 @@ class GoogleOptions(TypedDict, total=False):
     force_unlock: bool
     format: str
     id: list[str]
+    ignore: str
     imports_in_modules: bool
     include_owned: bool
     incremental: bool
@@ -499,6 +517,9 @@ class GoogleOptions(TypedDict, total=False):
     parallel: int
     policy: list[str]
     policy_fail_on: str
+    policy_fail_on_unjudged: bool
+    policy_preview: bool
+    print_accounts: bool
     projects: list[str]
     query_types: list[str]
     rate_limit: float
@@ -543,6 +564,7 @@ class ImportAwsOptions(TypedDict, total=False):
     force_unlock: bool
     format: str
     id: list[str]
+    ignore: str
     imports_in_modules: bool
     include_owned: bool
     incremental: bool
@@ -561,7 +583,10 @@ class ImportAwsOptions(TypedDict, total=False):
     parallel: int
     policy: list[str]
     policy_fail_on: str
+    policy_fail_on_unjudged: bool
+    policy_preview: bool
     policy_style: str
+    print_accounts: bool
     profile: str
     query_types: list[str]
     rate_limit: float
@@ -604,6 +629,7 @@ class ImportAzureOptions(TypedDict, total=False):
     force_unlock: bool
     format: str
     id: list[str]
+    ignore: str
     imports_in_modules: bool
     include_owned: bool
     incremental: bool
@@ -622,6 +648,9 @@ class ImportAzureOptions(TypedDict, total=False):
     parallel: int
     policy: list[str]
     policy_fail_on: str
+    policy_fail_on_unjudged: bool
+    policy_preview: bool
+    print_accounts: bool
     query_types: list[str]
     rate_limit: float
     regenerate: bool
@@ -663,6 +692,7 @@ class ImportGoogleOptions(TypedDict, total=False):
     force_unlock: bool
     format: str
     id: list[str]
+    ignore: str
     imports_in_modules: bool
     include_owned: bool
     incremental: bool
@@ -681,6 +711,9 @@ class ImportGoogleOptions(TypedDict, total=False):
     parallel: int
     policy: list[str]
     policy_fail_on: str
+    policy_fail_on_unjudged: bool
+    policy_preview: bool
+    print_accounts: bool
     projects: list[str]
     query_types: list[str]
     rate_limit: float
@@ -731,6 +764,7 @@ class PolicyOptions(TypedDict, total=False):
     lift_hashicorp_hold: bool
     min_release_age: str
     policy: list[str]
+    policy_exclude: str
     selection: str
     stop_on_stdin_close: bool
     verbose: bool
@@ -811,6 +845,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "force_unlock": ("force-unlock", "bool"),
         "format": ("format", "string"),
         "id": ("id", "stringArray"),
+        "ignore": ("ignore", "string"),
         "imports_in_modules": ("imports-in-modules", "bool"),
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
@@ -829,7 +864,10 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "parallel": ("parallel", "int"),
         "policy": ("policy", "stringSlice"),
         "policy_fail_on": ("policy-fail-on", "string"),
+        "policy_fail_on_unjudged": ("policy-fail-on-unjudged", "bool"),
+        "policy_preview": ("policy-preview", "bool"),
         "policy_style": ("policy-style", "string"),
+        "print_accounts": ("print-accounts", "bool"),
         "profile": ("profile", "string"),
         "query_types": ("query-types", "stringSlice"),
         "rate_limit": ("rate-limit", "float64"),
@@ -869,6 +907,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "force_unlock": ("force-unlock", "bool"),
         "format": ("format", "string"),
         "id": ("id", "stringArray"),
+        "ignore": ("ignore", "string"),
         "imports_in_modules": ("imports-in-modules", "bool"),
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
@@ -887,6 +926,9 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "parallel": ("parallel", "int"),
         "policy": ("policy", "stringSlice"),
         "policy_fail_on": ("policy-fail-on", "string"),
+        "policy_fail_on_unjudged": ("policy-fail-on-unjudged", "bool"),
+        "policy_preview": ("policy-preview", "bool"),
+        "print_accounts": ("print-accounts", "bool"),
         "query_types": ("query-types", "stringSlice"),
         "rate_limit": ("rate-limit", "float64"),
         "regenerate": ("regenerate", "bool"),
@@ -948,6 +990,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "force_unlock": ("force-unlock", "bool"),
         "format": ("format", "string"),
         "id": ("id", "stringArray"),
+        "ignore": ("ignore", "string"),
         "imports_in_modules": ("imports-in-modules", "bool"),
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
@@ -966,7 +1009,9 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "parallel": ("parallel", "int"),
         "pick": ("pick", "bool"),
         "policy": ("policy", "stringSlice"),
+        "policy_exclude": ("policy-exclude", "string"),
         "policy_style": ("policy-style", "string"),
+        "print_accounts": ("print-accounts", "bool"),
         "profile": ("profile", "string"),
         "query_types": ("query-types", "stringSlice"),
         "rate_limit": ("rate-limit", "float64"),
@@ -1009,6 +1054,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "force_unlock": ("force-unlock", "bool"),
         "format": ("format", "string"),
         "id": ("id", "stringArray"),
+        "ignore": ("ignore", "string"),
         "imports_in_modules": ("imports-in-modules", "bool"),
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
@@ -1027,6 +1073,8 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "parallel": ("parallel", "int"),
         "pick": ("pick", "bool"),
         "policy": ("policy", "stringSlice"),
+        "policy_exclude": ("policy-exclude", "string"),
+        "print_accounts": ("print-accounts", "bool"),
         "query_types": ("query-types", "stringSlice"),
         "rate_limit": ("rate-limit", "float64"),
         "regenerate": ("regenerate", "bool"),
@@ -1068,6 +1116,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "force_unlock": ("force-unlock", "bool"),
         "format": ("format", "string"),
         "id": ("id", "stringArray"),
+        "ignore": ("ignore", "string"),
         "imports_in_modules": ("imports-in-modules", "bool"),
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
@@ -1086,6 +1135,8 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "parallel": ("parallel", "int"),
         "pick": ("pick", "bool"),
         "policy": ("policy", "stringSlice"),
+        "policy_exclude": ("policy-exclude", "string"),
+        "print_accounts": ("print-accounts", "bool"),
         "projects": ("projects", "stringSlice"),
         "query_types": ("query-types", "stringSlice"),
         "rate_limit": ("rate-limit", "float64"),
@@ -1199,6 +1250,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "force_unlock": ("force-unlock", "bool"),
         "format": ("format", "string"),
         "id": ("id", "stringArray"),
+        "ignore": ("ignore", "string"),
         "imports_in_modules": ("imports-in-modules", "bool"),
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
@@ -1217,6 +1269,9 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "parallel": ("parallel", "int"),
         "policy": ("policy", "stringSlice"),
         "policy_fail_on": ("policy-fail-on", "string"),
+        "policy_fail_on_unjudged": ("policy-fail-on-unjudged", "bool"),
+        "policy_preview": ("policy-preview", "bool"),
+        "print_accounts": ("print-accounts", "bool"),
         "projects": ("projects", "stringSlice"),
         "query_types": ("query-types", "stringSlice"),
         "rate_limit": ("rate-limit", "float64"),
@@ -1258,6 +1313,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "force_unlock": ("force-unlock", "bool"),
         "format": ("format", "string"),
         "id": ("id", "stringArray"),
+        "ignore": ("ignore", "string"),
         "imports_in_modules": ("imports-in-modules", "bool"),
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
@@ -1276,7 +1332,10 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "parallel": ("parallel", "int"),
         "policy": ("policy", "stringSlice"),
         "policy_fail_on": ("policy-fail-on", "string"),
+        "policy_fail_on_unjudged": ("policy-fail-on-unjudged", "bool"),
+        "policy_preview": ("policy-preview", "bool"),
         "policy_style": ("policy-style", "string"),
+        "print_accounts": ("print-accounts", "bool"),
         "profile": ("profile", "string"),
         "query_types": ("query-types", "stringSlice"),
         "rate_limit": ("rate-limit", "float64"),
@@ -1316,6 +1375,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "force_unlock": ("force-unlock", "bool"),
         "format": ("format", "string"),
         "id": ("id", "stringArray"),
+        "ignore": ("ignore", "string"),
         "imports_in_modules": ("imports-in-modules", "bool"),
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
@@ -1334,6 +1394,9 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "parallel": ("parallel", "int"),
         "policy": ("policy", "stringSlice"),
         "policy_fail_on": ("policy-fail-on", "string"),
+        "policy_fail_on_unjudged": ("policy-fail-on-unjudged", "bool"),
+        "policy_preview": ("policy-preview", "bool"),
+        "print_accounts": ("print-accounts", "bool"),
         "query_types": ("query-types", "stringSlice"),
         "rate_limit": ("rate-limit", "float64"),
         "regenerate": ("regenerate", "bool"),
@@ -1372,6 +1435,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "force_unlock": ("force-unlock", "bool"),
         "format": ("format", "string"),
         "id": ("id", "stringArray"),
+        "ignore": ("ignore", "string"),
         "imports_in_modules": ("imports-in-modules", "bool"),
         "include_owned": ("include-owned", "bool"),
         "incremental": ("incremental", "bool"),
@@ -1390,6 +1454,9 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "parallel": ("parallel", "int"),
         "policy": ("policy", "stringSlice"),
         "policy_fail_on": ("policy-fail-on", "string"),
+        "policy_fail_on_unjudged": ("policy-fail-on-unjudged", "bool"),
+        "policy_preview": ("policy-preview", "bool"),
+        "print_accounts": ("print-accounts", "bool"),
         "projects": ("projects", "stringSlice"),
         "query_types": ("query-types", "stringSlice"),
         "rate_limit": ("rate-limit", "float64"),
@@ -1431,6 +1498,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "lift_hashicorp_hold": ("lift-hashicorp-hold", "bool"),
         "min_release_age": ("min-release-age", "duration"),
         "policy": ("policy", "stringSlice"),
+        "policy_exclude": ("policy-exclude", "string"),
         "selection": ("selection", "string"),
         "stop_on_stdin_close": ("stop-on-stdin-close", "bool"),
         "verbose": ("verbose", "bool"),

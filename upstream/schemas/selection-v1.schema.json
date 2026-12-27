@@ -125,6 +125,9 @@
         "tags": {"type": "object", "additionalProperties": {"type": "string"}},
         "include": {"type": "boolean"},
         "reason": {"description": "Why the default rules exclude the resource.", "type": "string"},
+        "team": {"description": "The team of the configuration file's ownership section that owns the resource.", "type": "string"},
+        "ours": {"description": "Written by discover: the entry is included as one of ownership.ours.", "type": "boolean"},
+        "team_hint": {"description": "The team that what refers to a resource of unclear owner points at. It decides nothing.", "type": "string"},
         "note": {"description": "For people; arkwarden-import keeps it.", "type": "string"},
         "policy": {
           "description": "What the policies said about the entry the last time they judged it, sorted by rule and message. Advice only: it never changes include.",
@@ -137,7 +140,7 @@
               "rule": {"description": "The rule's name: the rule key of the object the policy returns, else inventory.", "type": "string"},
               "level": {"description": "deny for a deny rule, warn for a warn rule.", "enum": ["deny", "warn"]},
               "message": {"type": "string"},
-              "stage": {"description": "inventory: judged from the entry alone, before any provider read.", "enum": ["inventory"]}
+              "stage": {"description": "inventory: judged from the entry alone, before any provider read. generated: judged from the resource's generated configuration, by import --policy-preview.", "enum": ["inventory", "generated"]}
             }
           }
         },

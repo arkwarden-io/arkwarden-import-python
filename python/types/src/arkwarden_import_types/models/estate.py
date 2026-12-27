@@ -21,6 +21,8 @@ class Counts(BaseModel):
     cloud_managed: Annotated[int, Field(ge=0)]
     excluded: Annotated[int, Field(ge=0)]
     coverage_percent: Annotated[float | None, Field(ge=0.0, le=100.0)]
+    other_team: Annotated[int | None, Field(ge=0)] = None
+    owner_unclear: Annotated[int | None, Field(ge=0)] = None
 
 
 class TierCounts(BaseModel):
@@ -53,6 +55,8 @@ class Scope(BaseModel):
     cloud_managed: Annotated[int, Field(ge=0)]
     excluded: Annotated[int, Field(ge=0)]
     coverage_percent: Annotated[float | None, Field(ge=0.0, le=100.0)]
+    other_team: Annotated[int | None, Field(ge=0)] = None
+    owner_unclear: Annotated[int | None, Field(ge=0)] = None
     unmanaged_by_tier: TierCounts
     listing: Listing
 
@@ -78,6 +82,14 @@ class Ranked(BaseModel):
     tier: Literal["critical", "high", "medium", "low"] | str
     score: Annotated[int, Field(ge=1)]
     reasons: list[str]
+    team: str | None = None
+    """
+    The team of the configuration file's ownership section that owns it.
+    """
+    team_hint: str | None = None
+    """
+    The team that what refers to a resource of unclear owner points at. It decides nothing.
+    """
 
 
 class Estate(BaseModel):

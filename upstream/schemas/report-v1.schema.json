@@ -27,6 +27,7 @@
     "departed": {"type": "array", "items": {"$ref": "#/$defs/move"}},
     "incomplete_handovers": {"type": "array", "items": {"$ref": "#/$defs/incomplete_handover"}},
     "kept_roots": {"type": "array", "items": {"$ref": "#/$defs/kept_root"}},
+    "ours": {"description": "The teams of the configuration file's ownership section whose resources the repository holds. Omitted without the section.", "type": "array", "items": {"type": "string"}},
     "split_roots": {"type": "array", "items": {"$ref": "#/$defs/split_root"}},
     "merges": {"type": "array", "items": {"$ref": "#/$defs/merge"}},
     "scopes": {"type": "array", "items": {"$ref": "#/$defs/scope_count"}},
@@ -35,6 +36,7 @@
     "owners": {"description": "Counts by who owns the resources, as their tags say; omitted when no listed resource has an owner.", "type": "array", "items": {"$ref": "#/$defs/owner_count"}},
     "cloudformation_stacks": {"type": "array", "items": {"$ref": "#/$defs/stack"}},
     "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "scanners": {"type": "array", "items": {"$ref": "#/$defs/scanner"}, "description": "The scanners of the verification gate that ran, whether or not they found anything, each once. Omitted when none ran."},
     "names": {"$ref": "#/$defs/names"},
     "exit_code": {"enum": [0, 1, 2, 3, 6, 130, 143]}
   },
@@ -98,14 +100,26 @@
       "required": ["fail_on", "stopped", "digest", "engine", "selected", "breaking", "failures", "warnings", "findings"],
       "properties": {
         "fail_on": {"enum": ["failure", "warning", "never"], "description": "--policy-fail-on."},
-        "stopped": {"type": "boolean", "description": "The findings reached fail_on: the import exited with 6 before it read anything from the cloud or generated anything."},
+        "fail_on_unjudged": {"type": "boolean", "description": "--policy-fail-on-unjudged. Omitted when not set."},
+        "stopped": {"type": "boolean", "description": "The findings reached fail_on, or fail_on_unjudged is set and unjudged is above zero: the import exited with 6 before it read anything from the cloud or generated anything."},
+        "after_listing": {"type": "boolean", "description": "The judgement is of what the selection takes in of the listing, made once everything was listed and before any root was generated. Omitted when the import stopped before listing, or has no gate."},
         "digest": {"type": "string"},
         "engine": {"type": "string"},
         "selected": {"$ref": "#/$defs/count"},
         "breaking": {"$ref": "#/$defs/count"},
         "failures": {"$ref": "#/$defs/count"},
         "warnings": {"$ref": "#/$defs/count"},
+        "unjudged": {"$ref": "#/$defs/count", "description": "The selected entries whose tags weren't read, which a rule on tags skips. Omitted when none."},
         "findings": {"type": "array", "items": {"$ref": "#/$defs/policy_finding"}}
+      }
+    },
+    "scanner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {"type": "string"},
+        "version": {"type": "string", "description": "The release the tool says it is. Omitted when it doesn't say."}
       }
     },
     "policy_finding": {
@@ -143,7 +157,9 @@
         "failed": {"$ref": "#/$defs/count"},
         "managed": {"$ref": "#/$defs/count"},
         "other_tool": {"$ref": "#/$defs/count"},
-        "cloud": {"$ref": "#/$defs/count"}
+        "cloud": {"$ref": "#/$defs/count"},
+        "other_team": {"$ref": "#/$defs/count"},
+        "owner_unclear": {"$ref": "#/$defs/count"}
       }
     },
     "type_count": {
@@ -160,7 +176,9 @@
         "failed": {"$ref": "#/$defs/count"},
         "managed": {"$ref": "#/$defs/count"},
         "other_tool": {"$ref": "#/$defs/count"},
-        "cloud": {"$ref": "#/$defs/count"}
+        "cloud": {"$ref": "#/$defs/count"},
+        "other_team": {"$ref": "#/$defs/count"},
+        "owner_unclear": {"$ref": "#/$defs/count"}
       }
     },
     "scope_count": {
@@ -177,7 +195,9 @@
         "failed": {"$ref": "#/$defs/count"},
         "managed": {"$ref": "#/$defs/count"},
         "other_tool": {"$ref": "#/$defs/count"},
-        "cloud": {"$ref": "#/$defs/count"}
+        "cloud": {"$ref": "#/$defs/count"},
+        "other_team": {"$ref": "#/$defs/count"},
+        "owner_unclear": {"$ref": "#/$defs/count"}
       }
     },
     "tag_count": {
@@ -195,7 +215,9 @@
         "failed": {"$ref": "#/$defs/count"},
         "managed": {"$ref": "#/$defs/count"},
         "other_tool": {"$ref": "#/$defs/count"},
-        "cloud": {"$ref": "#/$defs/count"}
+        "cloud": {"$ref": "#/$defs/count"},
+        "other_team": {"$ref": "#/$defs/count"},
+        "owner_unclear": {"$ref": "#/$defs/count"}
       }
     },
     "owner_count": {
@@ -212,7 +234,9 @@
         "failed": {"$ref": "#/$defs/count"},
         "managed": {"$ref": "#/$defs/count"},
         "other_tool": {"$ref": "#/$defs/count"},
-        "cloud": {"$ref": "#/$defs/count"}
+        "cloud": {"$ref": "#/$defs/count"},
+        "other_team": {"$ref": "#/$defs/count"},
+        "owner_unclear": {"$ref": "#/$defs/count"}
       }
     },
     "directory": {
@@ -241,7 +265,9 @@
         "address": {"type": "string"},
         "id": {"type": "string"},
         "cloud_id": {"type": "string"},
-        "owner": {"description": "Who owns it, as its tags say; omitted when they say none or weren't read.", "type": "string"}
+        "owner": {"description": "Who owns it, as its tags say; omitted when they say none or weren't read.", "type": "string"},
+        "team": {"description": "The team of the configuration file's ownership section that owns it.", "type": "string"},
+        "team_hint": {"description": "The team that what refers to a resource of unclear owner points at. It decides nothing.", "type": "string"}
       }
     },
     "left_out": {
@@ -252,7 +278,9 @@
         "address": {"type": "string"},
         "id": {"type": "string"},
         "errors": {"$ref": "#/$defs/stringList"},
-        "owner": {"description": "Who owns it, as its tags say; omitted when they say none or weren't read.", "type": "string"}
+        "owner": {"description": "Who owns it, as its tags say; omitted when they say none or weren't read.", "type": "string"},
+        "team": {"description": "The team of the configuration file's ownership section that owns it.", "type": "string"},
+        "team_hint": {"description": "The team that what refers to a resource of unclear owner points at. It decides nothing.", "type": "string"}
       }
     },
     "secret": {
@@ -318,8 +346,10 @@
         "id": {"type": "string"},
         "reason": {"type": "string"},
         "scope": {"type": "string"},
-        "owner": {"enum": ["terraform_state", "terraform_tag", "terraform_root", "cloudformation", "other_tool", "cloud", "selection"]},
-        "owned_by": {"description": "Who owns it, as its tags say (owner is what manages it); omitted when they say none or weren't read.", "type": "string"}
+        "owner": {"enum": ["terraform_state", "terraform_tag", "terraform_root", "cloudformation", "other_tool", "cloud", "selection", "team", "unclear"]},
+        "owned_by": {"description": "Who owns it, as its tags say (owner is what manages it); omitted when they say none or weren't read.", "type": "string"},
+        "team": {"description": "The team of the configuration file's ownership section that owns it.", "type": "string"},
+        "team_hint": {"description": "The team that what refers to a resource of unclear owner points at. It decides nothing.", "type": "string"}
       }
     },
     "not_in_cloud": {

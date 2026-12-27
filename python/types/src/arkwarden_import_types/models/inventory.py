@@ -138,6 +138,8 @@ class Resource(BaseModel):
             "cloudformation",
             "other_tool",
             "cloud",
+            "team",
+            "unclear",
         ]
         | str
         | None
@@ -145,6 +147,14 @@ class Resource(BaseModel):
     owned_by: Annotated[str | None, Field(min_length=1)] = None
     """
     Who owns the resource, as its tags say (owner is what manages it); absent when they say none, or when the tag was dropped.
+    """
+    team: str | None = None
+    """
+    The team of the configuration file's ownership section that owns it.
+    """
+    team_hint: str | None = None
+    """
+    The team that what refers to a resource of unclear owner points at. It decides nothing.
     """
     findings: ResourceFindings | None = None
 

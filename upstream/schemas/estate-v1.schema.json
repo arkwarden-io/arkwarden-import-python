@@ -28,7 +28,9 @@
         "unmanaged": {"$ref": "#/$defs/count"},
         "cloud_managed": {"$ref": "#/$defs/count"},
         "excluded": {"$ref": "#/$defs/count"},
-        "coverage_percent": {"type": ["number", "null"], "minimum": 0, "maximum": 100}
+        "coverage_percent": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "other_team": {"$ref": "#/$defs/count"},
+        "owner_unclear": {"$ref": "#/$defs/count"}
       }
     },
     "tierCounts": {
@@ -64,6 +66,8 @@
         "cloud_managed": {"$ref": "#/$defs/count"},
         "excluded": {"$ref": "#/$defs/count"},
         "coverage_percent": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "other_team": {"$ref": "#/$defs/count"},
+        "owner_unclear": {"$ref": "#/$defs/count"},
         "unmanaged_by_tier": {"$ref": "#/$defs/tierCounts"},
         "listing": {"$ref": "#/$defs/listing"}
       }
@@ -90,7 +94,9 @@
         "name": {"type": "string"},
         "tier": {"$ref": "#/$defs/tier"},
         "score": {"type": "integer", "minimum": 1},
-        "reasons": {"type": "array", "items": {"type": "string"}}
+        "reasons": {"type": "array", "items": {"type": "string"}},
+        "team": {"description": "The team of the configuration file's ownership section that owns it.", "type": "string"},
+        "team_hint": {"description": "The team that what refers to a resource of unclear owner points at. It decides nothing.", "type": "string"}
       }
     }
   }

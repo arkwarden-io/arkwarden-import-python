@@ -45,6 +45,17 @@ class MatchItem(BaseModel):
     detail: str
 
 
+class Scanner(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+    )
+    name: str
+    version: str | None = None
+    """
+    The release the tool says it is. Omitted when it doesn't say.
+    """
+
+
 class PolicyFinding(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
@@ -78,6 +89,8 @@ class Total(BaseModel):
     managed: Annotated[int | None, Field(ge=0)] = None
     other_tool: Annotated[int | None, Field(ge=0)] = None
     cloud: Annotated[int | None, Field(ge=0)] = None
+    other_team: Annotated[int | None, Field(ge=0)] = None
+    owner_unclear: Annotated[int | None, Field(ge=0)] = None
 
 
 class TypeCount(BaseModel):
@@ -94,6 +107,8 @@ class TypeCount(BaseModel):
     managed: Annotated[int | None, Field(ge=0)] = None
     other_tool: Annotated[int | None, Field(ge=0)] = None
     cloud: Annotated[int | None, Field(ge=0)] = None
+    other_team: Annotated[int | None, Field(ge=0)] = None
+    owner_unclear: Annotated[int | None, Field(ge=0)] = None
 
 
 class ScopeCount(BaseModel):
@@ -110,6 +125,8 @@ class ScopeCount(BaseModel):
     managed: Annotated[int | None, Field(ge=0)] = None
     other_tool: Annotated[int | None, Field(ge=0)] = None
     cloud: Annotated[int | None, Field(ge=0)] = None
+    other_team: Annotated[int | None, Field(ge=0)] = None
+    owner_unclear: Annotated[int | None, Field(ge=0)] = None
 
 
 class TagCount(BaseModel):
@@ -127,6 +144,8 @@ class TagCount(BaseModel):
     managed: Annotated[int | None, Field(ge=0)] = None
     other_tool: Annotated[int | None, Field(ge=0)] = None
     cloud: Annotated[int | None, Field(ge=0)] = None
+    other_team: Annotated[int | None, Field(ge=0)] = None
+    owner_unclear: Annotated[int | None, Field(ge=0)] = None
 
 
 class OwnerCount(BaseModel):
@@ -146,6 +165,8 @@ class OwnerCount(BaseModel):
     managed: Annotated[int | None, Field(ge=0)] = None
     other_tool: Annotated[int | None, Field(ge=0)] = None
     cloud: Annotated[int | None, Field(ge=0)] = None
+    other_team: Annotated[int | None, Field(ge=0)] = None
+    owner_unclear: Annotated[int | None, Field(ge=0)] = None
 
 
 class Resource(BaseModel):
@@ -159,6 +180,14 @@ class Resource(BaseModel):
     """
     Who owns it, as its tags say; omitted when they say none or weren't read.
     """
+    team: str | None = None
+    """
+    The team of the configuration file's ownership section that owns it.
+    """
+    team_hint: str | None = None
+    """
+    The team that what refers to a resource of unclear owner points at. It decides nothing.
+    """
 
 
 class LeftOut(BaseModel):
@@ -171,6 +200,14 @@ class LeftOut(BaseModel):
     owner: str | None = None
     """
     Who owns it, as its tags say; omitted when they say none or weren't read.
+    """
+    team: str | None = None
+    """
+    The team of the configuration file's ownership section that owns it.
+    """
+    team_hint: str | None = None
+    """
+    The team that what refers to a resource of unclear owner points at. It decides nothing.
     """
 
 
@@ -254,6 +291,8 @@ class Excluded(BaseModel):
             "other_tool",
             "cloud",
             "selection",
+            "team",
+            "unclear",
         ]
         | str
         | None
@@ -261,6 +300,14 @@ class Excluded(BaseModel):
     owned_by: str | None = None
     """
     Who owns it, as its tags say (owner is what manages it); omitted when they say none or weren't read.
+    """
+    team: str | None = None
+    """
+    The team of the configuration file's ownership section that owns it.
+    """
+    team_hint: str | None = None
+    """
+    The team that what refers to a resource of unclear owner points at. It decides nothing.
     """
 
 
@@ -463,9 +510,17 @@ class Policy(BaseModel):
     """
     --policy-fail-on.
     """
+    fail_on_unjudged: bool | None = None
+    """
+    --policy-fail-on-unjudged. Omitted when not set.
+    """
     stopped: bool
     """
-    The findings reached fail_on: the import exited with 6 before it read anything from the cloud or generated anything.
+    The findings reached fail_on, or fail_on_unjudged is set and unjudged is above zero: the import exited with 6 before it read anything from the cloud or generated anything.
+    """
+    after_listing: bool | None = None
+    """
+    The judgement is of what the selection takes in of the listing, made once everything was listed and before any root was generated. Omitted when the import stopped before listing, or has no gate.
     """
     digest: str
     engine: str
@@ -473,6 +528,10 @@ class Policy(BaseModel):
     breaking: Annotated[int, Field(ge=0)]
     failures: Annotated[int, Field(ge=0)]
     warnings: Annotated[int, Field(ge=0)]
+    unjudged: Annotated[int | None, Field(ge=0)] = None
+    """
+    The selected entries whose tags weren't read, which a rule on tags skips. Omitted when none.
+    """
     findings: list[PolicyFinding]
 
 
@@ -610,6 +669,10 @@ class Report(BaseModel):
     departed: list[Move] | None = None
     incomplete_handovers: list[IncompleteHandover] | None = None
     kept_roots: list[KeptRoot] | None = None
+    ours: list[str] | None = None
+    """
+    The teams of the configuration file's ownership section whose resources the repository holds. Omitted without the section.
+    """
     split_roots: list[SplitRoot] | None = None
     merges: list[Merge] | None = None
     scopes: list[ScopeCount] | None = None
@@ -621,5 +684,9 @@ class Report(BaseModel):
     """
     cloudformation_stacks: list[Stack] | None = None
     findings: list[Finding] | None = None
+    scanners: list[Scanner] | None = None
+    """
+    The scanners of the verification gate that ran, whether or not they found anything, each once. Omitted when none ran.
+    """
     names: Names | None = None
     exit_code: Literal[0, 1, 2, 3, 6, 130, 143] | int
