@@ -133,9 +133,9 @@ class PolicyItem(BaseModel):
     deny for a deny rule, warn for a warn rule.
     """
     message: str
-    stage: Literal["inventory"]
+    stage: Literal["inventory", "generated"] | str
     """
-    inventory: judged from the entry alone, before any provider read.
+    inventory: judged from the entry alone, before any provider read. generated: judged from the resource's generated configuration, by import --policy-preview.
     """
 
 
@@ -159,6 +159,18 @@ class Resource(BaseModel):
     reason: str | None = None
     """
     Why the default rules exclude the resource.
+    """
+    team: str | None = None
+    """
+    The team of the configuration file's ownership section that owns the resource.
+    """
+    ours: bool | None = None
+    """
+    Written by discover: the entry is included as one of ownership.ours.
+    """
+    team_hint: str | None = None
+    """
+    The team that what refers to a resource of unclear owner points at. It decides nothing.
     """
     note: str | None = None
     """

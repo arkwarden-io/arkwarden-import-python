@@ -166,6 +166,12 @@
         "persistent": true
       },
       {
+        "name": "ignore",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "imports-in-modules",
         "type": "bool",
         "default": "false",
@@ -268,9 +274,30 @@
         "persistent": true
       },
       {
+        "name": "policy-fail-on-unjudged",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
+        "name": "policy-preview",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
         "name": "policy-style",
         "type": "string",
         "default": "jsonencode",
+        "persistent": true
+      },
+      {
+        "name": "print-accounts",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
         "persistent": true
       },
       {
@@ -516,6 +543,12 @@
         "persistent": true
       },
       {
+        "name": "ignore",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "imports-in-modules",
         "type": "bool",
         "default": "false",
@@ -614,6 +647,27 @@
         "name": "policy-fail-on",
         "type": "string",
         "default": "never",
+        "persistent": true
+      },
+      {
+        "name": "policy-fail-on-unjudged",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
+        "name": "policy-preview",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
+        "name": "print-accounts",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
         "persistent": true
       },
       {
@@ -973,6 +1027,12 @@
         "persistent": true
       },
       {
+        "name": "ignore",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "imports-in-modules",
         "type": "bool",
         "default": "false",
@@ -1069,9 +1129,22 @@
         "persistent": true
       },
       {
+        "name": "policy-exclude",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "policy-style",
         "type": "string",
         "default": "jsonencode",
+        "persistent": true
+      },
+      {
+        "name": "print-accounts",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
         "persistent": true
       },
       {
@@ -1331,6 +1404,12 @@
         "persistent": true
       },
       {
+        "name": "ignore",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "imports-in-modules",
         "type": "bool",
         "default": "false",
@@ -1423,6 +1502,19 @@
         "name": "policy",
         "type": "stringSlice",
         "default": "[]",
+        "persistent": true
+      },
+      {
+        "name": "policy-exclude",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
+        "name": "print-accounts",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
         "persistent": true
       },
       {
@@ -1676,6 +1768,12 @@
         "persistent": true
       },
       {
+        "name": "ignore",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "imports-in-modules",
         "type": "bool",
         "default": "false",
@@ -1768,6 +1866,19 @@
         "name": "policy",
         "type": "stringSlice",
         "default": "[]",
+        "persistent": true
+      },
+      {
+        "name": "policy-exclude",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
+        "name": "print-accounts",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
         "persistent": true
       },
       {
@@ -2379,6 +2490,12 @@
         "persistent": true
       },
       {
+        "name": "ignore",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "imports-in-modules",
         "type": "bool",
         "default": "false",
@@ -2477,6 +2594,27 @@
         "name": "policy-fail-on",
         "type": "string",
         "default": "never",
+        "persistent": true
+      },
+      {
+        "name": "policy-fail-on-unjudged",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
+        "name": "policy-preview",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
+        "name": "print-accounts",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
         "persistent": true
       },
       {
@@ -2744,6 +2882,12 @@
         "persistent": true
       },
       {
+        "name": "ignore",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "imports-in-modules",
         "type": "bool",
         "default": "false",
@@ -2846,9 +2990,30 @@
         "persistent": true
       },
       {
+        "name": "policy-fail-on-unjudged",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
+        "name": "policy-preview",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
         "name": "policy-style",
         "type": "string",
         "default": "jsonencode",
+        "persistent": true
+      },
+      {
+        "name": "print-accounts",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
         "persistent": true
       },
       {
@@ -3088,6 +3253,12 @@
         "persistent": true
       },
       {
+        "name": "ignore",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "imports-in-modules",
         "type": "bool",
         "default": "false",
@@ -3186,6 +3357,27 @@
         "name": "policy-fail-on",
         "type": "string",
         "default": "never",
+        "persistent": true
+      },
+      {
+        "name": "policy-fail-on-unjudged",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
+        "name": "policy-preview",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
+        "name": "print-accounts",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
         "persistent": true
       },
       {
@@ -3419,6 +3611,12 @@
         "persistent": true
       },
       {
+        "name": "ignore",
+        "type": "string",
+        "default": "",
+        "persistent": true
+      },
+      {
         "name": "imports-in-modules",
         "type": "bool",
         "default": "false",
@@ -3517,6 +3715,27 @@
         "name": "policy-fail-on",
         "type": "string",
         "default": "never",
+        "persistent": true
+      },
+      {
+        "name": "policy-fail-on-unjudged",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
+        "name": "policy-preview",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
+        "name": "print-accounts",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
         "persistent": true
       },
       {
@@ -3703,6 +3922,12 @@
         "name": "policy",
         "type": "stringSlice",
         "default": "[]",
+        "persistent": false
+      },
+      {
+        "name": "policy-exclude",
+        "type": "string",
+        "default": "",
         "persistent": false
       },
       {
