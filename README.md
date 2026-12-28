@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/arkwarden-io/.github/main/brand/logo-white.svg">
+  <img alt="ArkWarden" src="https://raw.githubusercontent.com/arkwarden-io/.github/main/brand/logo-black.svg" width="240">
+</picture>
+
 # ArkWarden Import for Python
 
 Published on PyPI since version 0.1.2. Install the client with the binary for your cloud, or run it without installing:
