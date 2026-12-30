@@ -37,7 +37,7 @@ all = ["arkwarden-import-aws~=0.1.0", "arkwarden-import-azure~=0.1.0", "arkwarde
 arkwarden-import = "arkwarden_import.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/arkwarden-io/arkwarden-import-python"
+Homepage = "https://arkwarden.io/products/import"
 Documentation = "https://arkwarden-io.github.io/arkwarden-import/"
 Issues = "https://github.com/arkwarden-io/arkwarden-import-python/issues"
 Source = "https://github.com/arkwarden-io/arkwarden-import-python/tree/main/python/client"
