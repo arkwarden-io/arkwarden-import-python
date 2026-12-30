@@ -1,0 +1,8 @@
+# What scripts/smoke.py installs from PyPI next to the three built wheels: the runtime dependencies
+# of the two Python packages, with the ranges their pyproject.toml files declare. Compiled with hashes,
+# at the versions of requirements-dev.txt, into requirements-smoke.txt:
+#   uv pip compile --generate-hashes --universal --python-version 3.11 -c requirements-dev.txt requirements-smoke.in -o requirements-smoke.txt
+pydantic>=2.7,<3
+jsonschema>=4.21,<5
+PyYAML>=6,<7
+typing-extensions>=4.7

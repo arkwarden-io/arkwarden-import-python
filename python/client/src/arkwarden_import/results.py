@@ -64,7 +64,8 @@ class Result:
 @dataclass(frozen=True, kw_only=True)
 class ImportResult(Result):
     report: Report | None
-    """The import report; None only if the import was interrupted before it wrote one."""
+    """The import report; None if the import was interrupted before it wrote one, or was asked only to
+    check the settings or print the accounts."""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -73,7 +74,7 @@ class DiscoverResult(Result):
     """The summary `discover --format json` prints, by what manages the resources. It has no schema file yet."""
     selection_path: Path | None
     selection: Selection | None
-    """The selection file discover wrote, read."""
+    """The selection file this run of discover wrote, read; None if it wrote none."""
 
 
 @dataclass(frozen=True, kw_only=True)

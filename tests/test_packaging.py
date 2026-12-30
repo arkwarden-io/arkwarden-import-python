@@ -8,6 +8,7 @@ import base64
 import hashlib
 import io
 import json
+import os
 import platform
 import struct
 import subprocess
@@ -21,6 +22,7 @@ import fetch_release
 import pytest
 import smoke
 import verify_wheels
+import yaml
 from conftest import SCRIPTS, posix
 from pkgcommon import CLOUDS, PLATFORMS, archive_name, parse_version, sha256_file, unpack
 
@@ -80,6 +82,68 @@ def test_provenance_is_accepted_only_from_the_release_workflow(tmp_path):
     assert cmd[:3] == ["gh", "attestation", "verify"]
     assert cmd[cmd.index("--repo") + 1] == "arkwarden-io/arkwarden-import"
     assert cmd[cmd.index("--signer-workflow") + 1] == "arkwarden-io/arkwarden-import/.github/workflows/release.yml"
+
+
+def release_jobs() -> dict:
+    text = (SCRIPTS.parent / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    return yaml.safe_load(text)["jobs"]
+
+
+@posix
+@pytest.mark.parametrize("extra", [None, "python/arkwarden_import-99.0.0-py3-none-any.whl", "python/.hidden"])
+def test_only_the_files_the_checksums_list_are_staged_to_publish(tmp_path, extra):
+    python = tmp_path / "dist" / "python"
+    python.mkdir(parents=True)
+    names = [f"arkwarden_import_{cloud}-0.1.0-py3-none-any.whl" for cloud in CLOUDS]
+    names += ["arkwarden_import_types-0.1.0.tar.gz", "arkwarden_import-0.1.0.tar.gz"]
+    for name in names:
+        (python / name).write_bytes(name.encode())
+    sums = "".join(f"{sha256_file(python / name)}  python/{name}\n" for name in sorted(names))
+    (tmp_path / "dist" / "SHA256SUMS").write_text(sums)
+    if extra:
+        (tmp_path / "dist" / extra).write_bytes(b"not built")
+    script = "set -e\n" + "".join(
+        f"(\n{step['run']}\n)\n" for step in release_jobs()["publish-pypi"]["steps"] if "run" in step
+    )
+    env = {**os.environ, "EXPECTED_SUMS_SHA256": sha256_file(tmp_path / "dist" / "SHA256SUMS")}
+    done = subprocess.run(["bash", "-c", script], cwd=tmp_path, env=env, capture_output=True, text=True)
+    staged = [p for p in (tmp_path / "stage").rglob("*") if p.is_file()]
+    if extra:
+        assert done.returncode != 0 and not staged
+    else:
+        assert done.returncode == 0, done.stderr
+        assert len(staged) == len(names)
+
+
+def test_every_job_takes_the_packages_artifact_by_the_id_of_build_s_upload():
+    jobs = release_jobs()
+    assert jobs["build"]["outputs"]["packages_id"] == "${{ steps.packages.outputs.artifact-id }}"
+    downloads = {
+        name: step["with"]
+        for name, job in jobs.items()
+        for step in job["steps"]
+        if "download-artifact" in step.get("uses", "") and step["with"].get("name") != "archives"
+    }
+    assert set(downloads) == {"smoke", "smoke-musl", "verify-wheels", "publish-pypi"}
+    for wanted in downloads.values():
+        assert wanted == {"artifact-ids": "${{ needs.build.outputs.packages_id }}", "path": "dist"}
+
+
+def test_smoke_takes_only_hashed_files_from_the_index(tmp_path, monkeypatch):
+    commands = []
+
+    def run(cmd, **kwargs):
+        commands.append(cmd)
+        names = ["arkwarden-import", "arkwarden-import-types", "arkwarden-import-aws"]
+        return subprocess.CompletedProcess(cmd, 0, json.dumps([{"name": n} for n in names]))
+
+    monkeypatch.setattr(smoke, "run", run)
+    monkeypatch.setattr(smoke, "check_version", lambda *args: None)
+    monkeypatch.setattr(smoke, "local_packages", lambda *args: [tmp_path / n for n in ("c.whl", "t.whl", "b.whl")])
+    smoke.smoke_python(tmp_path, "aws")
+    installs = [c for c in commands if "install" in c]
+    assert installs and all("--require-hashes" in c or "--no-deps" in c for c in installs)
+    assert smoke.REQUIREMENTS.is_file()
 
 
 def test_the_release_workflow_publishes_with_trusted_publishing_only():

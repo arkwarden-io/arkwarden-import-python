@@ -28,7 +28,7 @@ VERSION_JSON = {
 }
 
 # A stand-in for the binary. `version` prints $STUB_VERSION; any other command logs its arguments to
-# $STUB_LOG, prints $STUB_STDOUT (a file) to stdout and $STUB_STDERR (a file) to stderr, and exits $STUB_EXIT.
+# $STUB_LOG, writes $STUB_WRITE to $STUB_WRITE_TO as the binary does (a temporary file, renamed), prints $STUB_STDOUT (a file) to stdout and $STUB_STDERR (a file) to stderr, and exits $STUB_EXIT.
 STUB = """#!/bin/sh
 if [ "$1" = "version" ]; then
   [ -n "$STUB_LOG" ] && echo "version" >> "$STUB_LOG"
@@ -42,7 +42,7 @@ fi
 [ -n "$STUB_PIDFILE" ] && { echo $$ > "$STUB_PIDFILE.tmp" && mv "$STUB_PIDFILE.tmp" "$STUB_PIDFILE"; }
 [ -n "$STUB_SLEEP" ] && { i=0; while [ $i -lt $STUB_SLEEP ]; do sleep 0.05 & wait $!; i=$((i+1)); done; }
 [ -n "$STUB_STDERR" ] && cat "$STUB_STDERR" >&2
-[ -n "$STUB_WRITE" ] && cp "$STUB_WRITE" "${STUB_WRITE_TO}"
+[ -n "$STUB_WRITE" ] && cp "$STUB_WRITE" "$STUB_WRITE_TO.tmp" && mv "$STUB_WRITE_TO.tmp" "$STUB_WRITE_TO"
 [ -n "$STUB_STDOUT" ] && cat "$STUB_STDOUT"
 exit "${STUB_EXIT:-0}"
 """

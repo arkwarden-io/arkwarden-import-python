@@ -26,6 +26,8 @@ from pathlib import Path
 
 from pkgcommon import PLATFORMS, Platform
 
+REQUIREMENTS = Path(__file__).resolve().parent.parent / "requirements-smoke.txt"
+
 
 def host() -> Platform:
     machine = {"x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64", "arm64": "arm64"}[platform.machine().lower()]
@@ -77,11 +79,13 @@ def smoke_python(wheels: Path, cloud: str) -> None:
         run([sys.executable, "-m", "venv", str(venv)])
         bin_dir = venv / ("Scripts" if sys.platform == "win32" else "bin")
         python = bin_dir / ("python.exe" if sys.platform == "win32" else "python")
-        # Our packages are named by their files, so nothing but the directory can supply them (an
-        # index is not asked for a name that a file gives); their other dependencies come from PyPI.
+        # The dependencies come from PyPI, pinned with hashes; our packages are named by their files
+        # and installed without dependencies, so nothing but the directory can supply them.
         packages = local_packages(wheels, cloud)
-        requirements = [f"{packages[0]}[{cloud}]", str(packages[1]), str(packages[2])]
-        run([str(python), "-m", "pip", "install", "--quiet", *requirements])
+        pip = [str(python), "-m", "pip"]
+        run([*pip, "install", "--quiet", "--require-hashes", "-r", str(REQUIREMENTS)])
+        run([*pip, "install", "--quiet", "--no-deps", *map(str, packages)])
+        run([*pip, "check"])  # what the packages declare is what was installed
         names = ["arkwarden-import", "arkwarden-import-types", f"arkwarden-import-{cloud}"]
         run([str(python), "-c", CHECK_SOURCES, *[a for n, p in zip(names, packages, strict=True) for a in (n, p.name)]])
         launcher = bin_dir / ("arkwarden-import.exe" if sys.platform == "win32" else "arkwarden-import")

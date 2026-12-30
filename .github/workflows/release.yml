@@ -97,6 +97,7 @@ jobs:
       contents: read
     outputs:
       sums_sha256: ${{ steps.sums.outputs.sums_sha256 }}
+      packages_id: ${{ steps.packages.outputs.artifact-id }}
     env:
       TAG: ${{ needs.fetch.outputs.version }}
     steps:
@@ -138,6 +139,7 @@ jobs:
           (cd dist && sha256sum -- python/* > SHA256SUMS)
           echo "sums_sha256=$(sha256sum dist/SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: packages
         with:
           name: packages
           path: dist
@@ -146,7 +148,9 @@ jobs:
           compression-level: 0
 
   # Install the packages and run the binary, on the systems it is published for. The packages come
-  # from the artifact, not from an index; only their dependencies (pydantic ...) do.
+  # from the artifact, not from an index; only their dependencies (pydantic ...) do, pinned with hashes
+  # (requirements-smoke.txt). Every job takes the artifact by the id build's upload got, so an artifact
+  # uploaded again under the same name is not the one tested or published.
   smoke:
     needs: [fetch, build]
     runs-on: ${{ matrix.os }}
@@ -166,7 +170,7 @@ jobs:
           python-version: "3.13"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: packages
+          artifact-ids: ${{ needs.build.outputs.packages_id }}
           path: dist
       - name: Python, for each cloud
         shell: bash
@@ -192,7 +196,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: packages
+          artifact-ids: ${{ needs.build.outputs.packages_id }}
           path: dist
       - run: |
           for cloud in aws azure google; do
@@ -226,7 +230,7 @@ jobs:
         run: python scripts/fetch_release.py --version "$TAG" --out work/archives
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: packages
+          artifact-ids: ${{ needs.build.outputs.packages_id }}
           path: dist
       - name: Put the release's version in every package, as build did
         run: python scripts/set_version.py "$TAG"
@@ -249,7 +253,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: packages
+          artifact-ids: ${{ needs.build.outputs.packages_id }}
           path: dist
       - name: Verify the packages are the ones that were built
         env:
@@ -259,6 +263,8 @@ jobs:
           cd dist
           echo "${EXPECTED_SUMS_SHA256}  SHA256SUMS" | sha256sum --check --strict
           sha256sum --check --strict SHA256SUMS
+          # and there is nothing else: a file SHA256SUMS doesn't list would be staged and published
+          diff <(awk '{print $2}' SHA256SUMS | LC_ALL=C sort) <(find python -mindepth 1 | LC_ALL=C sort)
       # The binaries first, then the types, then the client, which needs them. skip-existing makes a run
       # that was cut short safe to run again.
       - name: Stage the files in the order they are published
