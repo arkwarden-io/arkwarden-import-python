@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -25,7 +26,7 @@ from arkwarden_import import (
 )
 from arkwarden_import_types import Inventory, Report
 
-from .conftest import VERSION_JSON, posix
+from .conftest import DOCUMENTS, VERSION_JSON, posix
 
 pytestmark = posix
 
@@ -134,12 +135,48 @@ def test_an_interrupted_import_may_have_no_report(stub):
     assert result.outcome is Outcome.INTERRUPTED and result.report is None
 
 
-def test_import_reads_the_report_file_when_stdout_has_none(stub, document, tmp_path):
+def test_import_reads_the_report_file_when_stdout_has_none(stub, tmp_path):
     out = tmp_path / "work" / "infra" / "_reports"
     out.mkdir(parents=True)
-    (out / "report.json").write_text(document("report/sample.json"))
-    client = Client("aws", binary=stub.path, cwd=tmp_path / "work", env=stub.env(stdout=""))
+    env = stub.env(stdout="", STUB_WRITE=str(DOCUMENTS / "report/sample.json"), STUB_WRITE_TO=str(out / "report.json"))
+    client = Client("aws", binary=stub.path, cwd=tmp_path / "work", env=env)
     assert client.import_(out="infra").report is not None
+    # and again, over the file the first run left
+    assert client.import_(out="infra").report is not None
+
+
+def _committed(tmp_path: Path, name: str, content: str) -> Path:
+    """A repository that already has a document where the command would write one."""
+    work = tmp_path / "work"
+    (work / name).parent.mkdir(parents=True)
+    (work / name).write_text(content)
+    return work
+
+
+def test_a_report_this_run_did_not_write_is_not_its_result(stub, document, tmp_path):
+    work = _committed(tmp_path, "infrastructure/_reports/report.json", document("report/sample.json"))
+    client = Client("aws", binary=stub.path, cwd=work, env=stub.env(stdout=""))
+    with pytest.raises(InvalidOutput, match="none written by this run"):
+        client.import_()
+
+
+@pytest.mark.parametrize("option", ["check", "print_accounts"])
+@pytest.mark.parametrize("stdout", ["", "aws 123456789012\n"])
+def test_a_command_that_writes_nothing_returns_no_document(stub, document, tmp_path, option, stdout):
+    work = _committed(tmp_path, "infrastructure/_reports/report.json", document("report/sample.json"))
+    (work / "selection.yaml").write_text(document("selection/edited.yaml"))
+    client = Client("aws", binary=stub.path, cwd=work, env=stub.env(stdout=stdout))
+    imported = client.import_(**{option: True})
+    assert imported.outcome is Outcome.OK and imported.report is None
+    discovered = client.discover(**{option: True})
+    assert discovered.selection is None and discovered.selection_path is None and discovered.summary is None
+
+
+async def test_the_async_client_returns_no_document_from_an_earlier_run(stub, document, tmp_path):
+    work = _committed(tmp_path, "selection.yaml", document("selection/edited.yaml"))
+    client = AsyncClient("aws", binary=stub.path, cwd=work, env=stub.env(stdout='{"discovered": 3}'))
+    result = await client.discover()
+    assert result.selection is None and result.selection_path is None
 
 
 def test_drift_distinguishes_drift_from_a_rejected_edit(stub, document):
@@ -322,7 +359,45 @@ def test_a_relative_binary_is_relative_to_the_caller_not_to_cwd(stub, tmp_path, 
 def test_a_relative_binary_is_made_absolute_against_the_base_given(tmp_path):
     assert find_binary("aws", binary="bin/x", base=tmp_path) == str(tmp_path / "bin" / "x")
     assert find_binary("aws", env={"ARKWARDEN_IMPORT_BINARY": "../x"}, base=tmp_path / "a") == str(tmp_path / "x")
-    assert find_binary("aws", binary="arkwarden-import") == "arkwarden-import"  # a bare name is looked up on PATH
+
+
+@posix
+@pytest.mark.parametrize("through", ["binary", "env"])
+def test_a_bare_name_is_resolved_in_the_absolute_entries_of_path(stub, tmp_path, monkeypatch, through):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "arkwarden-import").write_text("#!/bin/sh\nexit 0\n")
+    (repo / "arkwarden-import").chmod(0o755)
+    monkeypatch.chdir(repo)
+
+    def find(path: str) -> str:
+        if through == "binary":
+            return find_binary("aws", binary="arkwarden-import", env={"PATH": path})
+        return find_binary("aws", env={"PATH": path, "ARKWARDEN_IMPORT_BINARY": "arkwarden-import"})
+
+    assert find(os.pathsep.join([".", "", str(stub.work)])) == str(stub.path)
+    for path in (".", "", str(tmp_path / "empty")):
+        with pytest.raises(BinaryNotFound, match="absolute directories of PATH"):
+            find(path)
+
+
+@posix
+def test_a_hit_in_the_working_directory_does_not_hide_the_binary_on_path(stub, tmp_path, monkeypatch):
+    """On Windows shutil.which searches the working directory before the `path` it is given."""
+    real = shutil.which
+
+    def windows_which(cmd, mode=os.F_OK | os.X_OK, path=None):
+        if not os.path.dirname(cmd) and real(cmd, mode, os.curdir):
+            return os.path.join(os.curdir, cmd)
+        return real(cmd, mode, path)
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "arkwarden-import").write_text("#!/bin/sh\nexit 0\n")
+    (repo / "arkwarden-import").chmod(0o755)
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr(shutil, "which", windows_which)
+    assert find_binary("aws", binary="arkwarden-import", env={"PATH": str(stub.work)}) == str(stub.path)
 
 
 def test_no_binary_says_what_to_install(tmp_path):

@@ -72,6 +72,23 @@ _ALLOWED: dict[str, frozenset[int]] = {
 
 R = TypeVar("R", bound=Result)
 
+_Stamp = tuple[int, int, int] | None
+
+
+def _stamp(path: Path) -> _Stamp:
+    """What tells whether a command wrote a file: the binary replaces what it writes, so a file it
+    wrote is another one (or a changed one). None if there is no file."""
+    try:
+        info = path.stat()
+    except OSError:
+        return None
+    return info.st_ino, info.st_mtime_ns, info.st_size
+
+
+def _writes_nothing(options: Mapping[str, Any]) -> bool:
+    """Whether the options ask `discover` or `import` only to check or to say something, and write no document."""
+    return bool(options.get("check") or options.get("print_accounts"))
+
 
 @dataclass
 class _Call(Generic[R]):
@@ -202,42 +219,51 @@ class _Core:
 
     def _plan_import(self, cloud: str, options: Mapping[str, Any]) -> _Call[ImportResult]:
         argv = build_argv(f"import {cloud}", {**options, "format": "json"})
-        out = options.get("out", DEFAULT_OUT)
+        path = self._path(options.get("out", DEFAULT_OUT)) / "_reports" / "report.json"
+        before = _stamp(path)
 
         def finish(raw: Raw) -> ImportResult:
             common = self._common("import", raw, argv)
             report = None
-            if raw.stdout.strip():
+            if _writes_nothing(options):
+                pass  # stdout is not a report, and a report file is an earlier run's
+            elif raw.stdout.strip():
                 report = _document("report", _json(raw, argv, "import"), raw, argv)
             elif common["outcome"] is not Outcome.INTERRUPTED:
-                report = self._report_file(out, raw, argv)
+                report = self._report_file(path, before, raw, argv)
             return ImportResult(**common, report=report)
 
         return _Call(argv, finish)
 
-    def _report_file(self, out: str | os.PathLike[str], raw: Raw, argv: Sequence[str]) -> Any:
-        path = self._path(out) / "_reports" / "report.json"
-        try:
-            return _document("report", path.read_text(encoding="utf-8"), raw, argv)
-        except OSError as err:
-            raise InvalidOutput(
-                f"no report on stdout and none at {path}",
-                argv=argv,
-                exit_code=raw.exit_code,
-                stdout=raw.stdout,
-                stderr=raw.stderr,
-            ) from err
+    def _report_file(self, path: Path, before: _Stamp, raw: Raw, argv: Sequence[str]) -> Any:
+        """The report file, only if this run wrote it: one left by an earlier run, or committed
+        to the repository, is not this run's result."""
+        cause: OSError | None = None
+        if _stamp(path) not in (None, before):
+            try:
+                return _document("report", path.read_text(encoding="utf-8"), raw, argv)
+            except OSError as err:
+                cause = err
+        raise InvalidOutput(
+            f"no report on stdout and none written by this run at {path}",
+            argv=argv,
+            exit_code=raw.exit_code,
+            stdout=raw.stdout,
+            stderr=raw.stderr,
+        ) from cause
 
     def _plan_discover(self, cloud: str, options: Mapping[str, Any]) -> _Call[DiscoverResult]:
         argv = build_argv(f"discover {cloud}", {"pick": False, **options, "format": "json"})
-        selection_name = options.get("selection", "selection.yaml")
+        path = self._path(options.get("selection", "selection.yaml"))
+        before = _stamp(path)
 
         def finish(raw: Raw) -> DiscoverResult:
             common = self._common("discover", raw, argv)
-            summary = _json(raw, argv, "discover") if raw.stdout.strip() else None
-            path = self._path(selection_name)
+            silent = _writes_nothing(options)
+            summary = _json(raw, argv, "discover") if raw.stdout.strip() and not silent else None
             selection = None
-            if common["outcome"] is not Outcome.INTERRUPTED and path.is_file():
+            written = not silent and _stamp(path) not in (None, before)
+            if common["outcome"] is not Outcome.INTERRUPTED and written and path.is_file():
                 selection = _document("selection", path.read_text(encoding="utf-8"), raw, argv)
             return DiscoverResult(
                 **common, summary=summary, selection_path=path if selection else None, selection=selection
