@@ -18,8 +18,8 @@ updates:
       default-days: 7
 
   # The hash-pinned tools of requirements-dev.txt, requirements-gen.txt and requirements-verify.txt
-  # (each compiled from its .in file),
-  # which build, test and check what is released, and the dependencies of the two Python packages.
+  # (each compiled from its .in file), which build, test and check what is released, what the smoke
+  # test installs (requirements-smoke.txt), and the dependencies of the two Python packages.
   - package-ecosystem: pip
     directories: ["/", "/python/client", "/python/types"]
     schedule:
