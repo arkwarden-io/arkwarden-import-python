@@ -49,6 +49,7 @@ class AwsOptions(TypedDict, total=False):
     cfn_ignore: list[str]
     cfn_stack: list[str]
     check: bool
+    check_public_access: bool
     config: str
     default_env: str
     engine: str
@@ -115,6 +116,7 @@ class AzureOptions(TypedDict, total=False):
     azapi: bool
     catalogue: str
     check: bool
+    check_public_access: bool
     config: str
     default_env: str
     engine: str
@@ -206,6 +208,7 @@ class DiscoverAwsOptions(TypedDict, total=False):
     cfn_ignore: list[str]
     cfn_stack: list[str]
     check: bool
+    check_public_access: bool
     config: str
     default_env: str
     engine: str
@@ -274,6 +277,7 @@ class DiscoverAzureOptions(TypedDict, total=False):
     azapi: bool
     catalogue: str
     check: bool
+    check_public_access: bool
     config: str
     default_env: str
     engine: str
@@ -338,6 +342,7 @@ class DiscoverGoogleOptions(TypedDict, total=False):
     beta: bool
     catalogue: str
     check: bool
+    check_public_access: bool
     config: str
     default_env: str
     engine: str
@@ -487,6 +492,7 @@ class GoogleOptions(TypedDict, total=False):
     beta: bool
     catalogue: str
     check: bool
+    check_public_access: bool
     config: str
     default_env: str
     engine: str
@@ -553,6 +559,7 @@ class ImportAwsOptions(TypedDict, total=False):
     cfn_ignore: list[str]
     cfn_stack: list[str]
     check: bool
+    check_public_access: bool
     config: str
     default_env: str
     engine: str
@@ -619,6 +626,7 @@ class ImportAzureOptions(TypedDict, total=False):
     azapi: bool
     catalogue: str
     check: bool
+    check_public_access: bool
     config: str
     default_env: str
     engine: str
@@ -681,6 +689,7 @@ class ImportGoogleOptions(TypedDict, total=False):
     beta: bool
     catalogue: str
     check: bool
+    check_public_access: bool
     config: str
     default_env: str
     engine: str
@@ -834,6 +843,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "cfn_ignore": ("cfn-ignore", "stringArray"),
         "cfn_stack": ("cfn-stack", "stringArray"),
         "check": ("check", "bool"),
+        "check_public_access": ("check-public-access", "bool"),
         "config": ("config", "string"),
         "default_env": ("default-env", "string"),
         "engine": ("engine", "string"),
@@ -897,6 +907,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "azapi": ("azapi", "bool"),
         "catalogue": ("catalogue", "string"),
         "check": ("check", "bool"),
+        "check_public_access": ("check-public-access", "bool"),
         "config": ("config", "string"),
         "default_env": ("default-env", "string"),
         "engine": ("engine", "string"),
@@ -979,6 +990,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "cfn_ignore": ("cfn-ignore", "stringArray"),
         "cfn_stack": ("cfn-stack", "stringArray"),
         "check": ("check", "bool"),
+        "check_public_access": ("check-public-access", "bool"),
         "config": ("config", "string"),
         "default_env": ("default-env", "string"),
         "engine": ("engine", "string"),
@@ -1044,6 +1056,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "azapi": ("azapi", "bool"),
         "catalogue": ("catalogue", "string"),
         "check": ("check", "bool"),
+        "check_public_access": ("check-public-access", "bool"),
         "config": ("config", "string"),
         "default_env": ("default-env", "string"),
         "engine": ("engine", "string"),
@@ -1105,6 +1118,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "beta": ("beta", "bool"),
         "catalogue": ("catalogue", "string"),
         "check": ("check", "bool"),
+        "check_public_access": ("check-public-access", "bool"),
         "config": ("config", "string"),
         "default_env": ("default-env", "string"),
         "engine": ("engine", "string"),
@@ -1239,6 +1253,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "beta": ("beta", "bool"),
         "catalogue": ("catalogue", "string"),
         "check": ("check", "bool"),
+        "check_public_access": ("check-public-access", "bool"),
         "config": ("config", "string"),
         "default_env": ("default-env", "string"),
         "engine": ("engine", "string"),
@@ -1302,6 +1317,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "cfn_ignore": ("cfn-ignore", "stringArray"),
         "cfn_stack": ("cfn-stack", "stringArray"),
         "check": ("check", "bool"),
+        "check_public_access": ("check-public-access", "bool"),
         "config": ("config", "string"),
         "default_env": ("default-env", "string"),
         "engine": ("engine", "string"),
@@ -1365,6 +1381,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "azapi": ("azapi", "bool"),
         "catalogue": ("catalogue", "string"),
         "check": ("check", "bool"),
+        "check_public_access": ("check-public-access", "bool"),
         "config": ("config", "string"),
         "default_env": ("default-env", "string"),
         "engine": ("engine", "string"),
@@ -1424,6 +1441,7 @@ FLAGS: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "beta": ("beta", "bool"),
         "catalogue": ("catalogue", "string"),
         "check": ("check", "bool"),
+        "check_public_access": ("check-public-access", "bool"),
         "config": ("config", "string"),
         "default_env": ("default-env", "string"),
         "engine": ("engine", "string"),

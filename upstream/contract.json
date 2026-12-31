@@ -99,6 +99,13 @@
         "persistent": true
       },
       {
+        "name": "check-public-access",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
         "name": "config",
         "type": "string",
         "default": "",
@@ -476,6 +483,13 @@
       },
       {
         "name": "check",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
+        "name": "check-public-access",
         "type": "bool",
         "default": "false",
         "no_opt_default": "true",
@@ -966,6 +980,13 @@
         "persistent": true
       },
       {
+        "name": "check-public-access",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
         "name": "default-env",
         "type": "string",
         "default": "",
@@ -1349,6 +1370,13 @@
         "persistent": true
       },
       {
+        "name": "check-public-access",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
         "name": "default-env",
         "type": "string",
         "default": "",
@@ -1701,6 +1729,13 @@
       },
       {
         "name": "check",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
+        "name": "check-public-access",
         "type": "bool",
         "default": "false",
         "no_opt_default": "true",
@@ -2423,6 +2458,13 @@
         "persistent": true
       },
       {
+        "name": "check-public-access",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
         "name": "config",
         "type": "string",
         "default": "",
@@ -2821,6 +2863,13 @@
         "persistent": true
       },
       {
+        "name": "check-public-access",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
         "name": "default-env",
         "type": "string",
         "default": "",
@@ -3198,6 +3247,13 @@
         "persistent": true
       },
       {
+        "name": "check-public-access",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
         "name": "default-env",
         "type": "string",
         "default": "",
@@ -3544,6 +3600,13 @@
       },
       {
         "name": "check",
+        "type": "bool",
+        "default": "false",
+        "no_opt_default": "true",
+        "persistent": true
+      },
+      {
+        "name": "check-public-access",
         "type": "bool",
         "default": "false",
         "no_opt_default": "true",
