@@ -1,8 +1,8 @@
 {
   "source": "release",
-  "tag": "v0.1.4",
+  "tag": "v0.1.5",
   "files": {
-    "contract.json": "f17cf90662f6e0f0e10f0179ed0d357890a545cd34cbca7b6e9e2be020ebaa57",
+    "contract.json": "d11b88e51cdf4914377799d6edbeb5c3554a19c679b434f24aad26767d830034",
     "schemas/drift-decisions-v1.schema.json": "6237cd60a13e8a821fcd88918353488a658cabca353af0cf089b87548507b79f",
     "schemas/drift-summary-v1.schema.json": "ea78eca2d4358bd10b8b9db82d2075cb05c4a6e80ea35e9adbe1510c56b7924e",
     "schemas/drift-v1.schema.json": "c0534d79255df0d046e07326b5eb400059fbd95e1fea94db6927b994c41b7427",
